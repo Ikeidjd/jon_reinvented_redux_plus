@@ -1,10 +1,18 @@
 # Subsequent reads work because they ignore empty space (except for char)
-print read int;
-print read float;
-print read bool;
-print read char;
+let x: int = read int;
+print x;
+let x: float = read float;
+print x;
+let x: bool = read bool;
+print x;
+let x: char = read char;
+print x;
 
-print readln int;
-print readln float;
-print readln bool;
-print readln char;
+let x: int = readln int;
+print x;
+let x: float = readln float;
+print x;
+let x: bool = readln bool;
+print x;
+let x: char = readln char;
+print x;
