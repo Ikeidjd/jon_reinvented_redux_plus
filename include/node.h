@@ -31,6 +31,7 @@ typedef enum {
     EXPR_NODE_ASSIGNMENT,
     EXPR_NODE_BLOCK,
     EXPR_NODE_IF_ELSE,
+    EXPR_NODE_READ,
 } ExprNodeType;
 
 typedef struct {
@@ -125,6 +126,13 @@ typedef struct {
     ExprNode* else_branch; // Can't be a BlockNode because it might be another IfElseNode. Also, it can be NULL
 } IfElseNode;
 
+typedef struct {
+    Token token;
+    TypeNode* type;
+    Opcode opcode;
+    bool is_readln;
+} ReadNode;
+
 struct ExprNode {
     union {
         LiteralNode literal;
@@ -136,6 +144,7 @@ struct ExprNode {
         AssignmentNode assignment;
         BlockNode block;
         IfElseNode if_else;
+        ReadNode read;
     } as;
     ExprNodeType type;
 };

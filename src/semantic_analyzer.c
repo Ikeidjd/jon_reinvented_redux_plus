@@ -207,6 +207,16 @@ static void sema_error_loop_body_returns_value(SemanticAnalyzer* self, Token tok
     token_show_in_line(stderr, token);
 }
 
+static void sema_error_reading_non_primitive(SemanticAnalyzer* self, Token token, Type* type) {
+    (void) self;
+
+    fprintf(stderr, "Semantic error on line %zu: reading is only supported for primitive types, not for ", token.line_number + 1);
+    type_fprint(stderr, type);
+    fprintf(stderr, ".\n");
+
+    token_show_in_line(stderr, token);
+}
+
 static void sema_error_too_many_vars(SemanticAnalyzer* self, Token token) {
     (void) self;
 
@@ -509,6 +519,49 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
 
             if (success) *out = if_branch;
             return success;
+        }
+        case EXPR_NODE_READ: {
+            Type* type = analyze_type(self, expr->as.read.type);
+            if (!type) return NULL;
+
+            if (type->type != TYPE_PRIMITIVE) {
+                sema_error_reading_non_primitive(self, expr->as.read.token, type);
+                return NULL;
+            }
+
+            if (expr->as.read.is_readln) {
+                switch (((PrimitiveType*) type)->type) {
+                    case PRIMITIVE_TYPE_INT: {
+                        expr->as.read.opcode = OP_READLN_INT;
+                    } break;
+                    case PRIMITIVE_TYPE_FLOAT: {
+                        expr->as.read.opcode = OP_READLN_FLOAT;
+                    } break;
+                    case PRIMITIVE_TYPE_BOOL: {
+                        expr->as.read.opcode = OP_READLN_BOOL;
+                    } break;
+                    case PRIMITIVE_TYPE_CHAR: {
+                        expr->as.read.opcode = OP_READLN_CHAR;
+                    } break;
+                }
+            } else {
+                switch (((PrimitiveType*) type)->type) {
+                    case PRIMITIVE_TYPE_INT: {
+                        expr->as.read.opcode = OP_READ_INT;
+                    } break;
+                    case PRIMITIVE_TYPE_FLOAT: {
+                        expr->as.read.opcode = OP_READ_FLOAT;
+                    } break;
+                    case PRIMITIVE_TYPE_BOOL: {
+                        expr->as.read.opcode = OP_READ_BOOL;
+                    } break;
+                    case PRIMITIVE_TYPE_CHAR: {
+                        expr->as.read.opcode = OP_READ_CHAR;
+                    } break;
+                }
+            }
+
+            return type;
         }
     }
 

@@ -1,0 +1,10 @@
+# Subsequent reads work because they ignore empty space (except for char)
+print read int;
+print read float;
+print read bool;
+print read char;
+
+print readln int;
+print readln float;
+print readln bool;
+print readln char;

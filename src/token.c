@@ -80,6 +80,10 @@ const char* tt_repr(TokenType tt) {
             return "TT_KW_PRINT";
         case TT_KW_PRINTLN:
             return "TT_KW_PRINTLN";
+        case TT_KW_READ:
+            return "TT_KW_READ";
+        case TT_KW_READLN:
+            return "TT_KW_READLN";
         case TT_KW_AS:
             return "TT_KW_AS";
         case TT_KW_INT:
@@ -181,6 +185,10 @@ const char* tt_error_message_name(TokenType tt) {
             return "keyword 'print'";
         case TT_KW_PRINTLN:
             return "keyword 'println'";
+        case TT_KW_READ:
+            return "keyword 'read'";
+        case TT_KW_READLN:
+            return "keyword 'readln'";
         case TT_KW_AS:
             return "keyword 'as'";
         case TT_KW_INT:
@@ -246,6 +254,8 @@ bool tt_is_keyword(TokenType tt) {
         case TT_KW_WHILE:
         case TT_KW_PRINT:
         case TT_KW_PRINTLN:
+        case TT_KW_READ:
+        case TT_KW_READLN:
         case TT_KW_AS:
         case TT_KW_INT:
         case TT_KW_FLOAT:

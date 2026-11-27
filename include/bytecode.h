@@ -52,6 +52,16 @@ typedef enum {
 
     OP_PRINT,
     OP_PRINTLN,
+
+    OP_READ_INT,
+    OP_READ_FLOAT,
+    OP_READ_BOOL,
+    OP_READ_CHAR,
+
+    OP_READLN_INT,
+    OP_READLN_FLOAT,
+    OP_READLN_BOOL,
+    OP_READLN_CHAR,
 } Opcode;
 
 const char* opcode_to_string(Opcode opcode);

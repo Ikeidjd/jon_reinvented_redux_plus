@@ -180,6 +180,9 @@ static void compile_expr(Compiler* self, ExprNode* expr) {
 
             chunk_patch_jump(&self->chunk, jump_to_end);
         } break;
+        case EXPR_NODE_READ: {
+            chunk_emit(&self->chunk, expr->as.read.opcode, expr->as.read.token.line_number);
+        } break;
     }
 }
 

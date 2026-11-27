@@ -85,9 +85,25 @@ const char* opcode_to_string(Opcode opcode) {
             return "OP_PRINT";
         case OP_PRINTLN:
             return "OP_PRINTLN";
+        case OP_READ_INT:
+            return "OP_READ_INT";
+        case OP_READ_FLOAT:
+            return "OP_READ_FLOAT";
+        case OP_READ_BOOL:
+            return "OP_READ_BOOL";
+        case OP_READ_CHAR:
+            return "OP_READ_CHAR";
+        case OP_READLN_INT:
+            return "OP_READLN_INT";
+        case OP_READLN_FLOAT:
+            return "OP_READLN_FLOAT";
+        case OP_READLN_BOOL:
+            return "OP_READLN_BOOL";
+        case OP_READLN_CHAR:
+            return "OP_READLN_CHAR";
     }
 
-    return "";
+    assert(false && "Unreachable");
 }
 
 void chunk_init(Chunk* self) {
@@ -236,7 +252,15 @@ static void _chunk_disassemble_one(Chunk self, size_t* offset) {
         case OP_POP:
         case OP_DUP:
         case OP_PRINT:
-        case OP_PRINTLN: {
+        case OP_PRINTLN:
+        case OP_READ_INT:
+        case OP_READ_FLOAT:
+        case OP_READ_BOOL:
+        case OP_READ_CHAR:
+        case OP_READLN_INT:
+        case OP_READLN_FLOAT:
+        case OP_READLN_BOOL:
+        case OP_READLN_CHAR: {
             chunk_disassemble_simple(self, offset);
         } break;
         case OP_LOAD_INT: {

@@ -61,6 +61,8 @@ static void sema_error_no_else_branch_for_non_monostate_if(SemanticAnalyzer* sel
 
 static void sema_error_loop_body_returns_value(SemanticAnalyzer* self, Token token, Type* body_type);
 
+static void sema_error_reading_non_primitive(SemanticAnalyzer* self, Token token, Type* type);
+
 static void sema_error_too_many_vars(SemanticAnalyzer* self, Token token);
 
 static bool analyze_node(SemanticAnalyzer* self, Node* node);

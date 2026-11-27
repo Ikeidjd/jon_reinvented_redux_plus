@@ -19,6 +19,8 @@ static Keyword keywords[] = {
     { "while", TT_KW_WHILE },
     { "print", TT_KW_PRINT },
     { "println", TT_KW_PRINTLN },
+    { "read", TT_KW_READ },
+    { "readln", TT_KW_READLN },
     { "as", TT_KW_AS },
     { "int", TT_KW_INT },
     { "float", TT_KW_FLOAT },

@@ -1,8 +1,11 @@
 #include "vm.h"
 #include "vm_internals.h"
 
+#include <stdarg.h>
+
 #include "debug.h"
 #include "little_endian_utils.h"
+#include "input_utils.h"
 
 void execute_chunk(Chunk chunk) {
     VM* self = malloc(sizeof(*self));
@@ -208,6 +211,135 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
             case OP_PRINTLN: {
                 value_println(vm_pop(self));
             } break;
+            case OP_READ_INT: {
+                Value value = {
+                    .type = VALUE_INT,
+                };
+
+                if (read_i64(&value.as.integer) != SV_TO_INT_OK) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read int");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READ_FLOAT: {
+                Value value = {
+                    .type = VALUE_FLOAT,
+                };
+
+                if (!read_f64(&value.as.floating)) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read float");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READ_BOOL: {
+                Value value = {
+                    .type = VALUE_BOOL,
+                };
+
+                if (!read_bool(&value.as.boolean)) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read ""bool");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READ_CHAR: {
+                Value value = {
+                    .type = VALUE_CHAR,
+                    .as.character = read_char(),
+                };
+
+                vm_push(self, value);
+            } break;
+            case OP_READLN_INT: {
+                Value value = {
+                    .type = VALUE_INT,
+                };
+
+                Dyna_Char chars;
+                dyna_init(&chars);
+
+                readln(&chars);
+
+                StringView sv = sv_new(chars.data, chars.length);
+                SvToIntResult result = sv_to_i64(sv, &value.as.integer);
+                dyna_destroy(&chars);
+
+                if (result != SV_TO_INT_OK) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read int");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READLN_FLOAT: {
+                Value value = {
+                    .type = VALUE_FLOAT,
+                };
+
+                Dyna_Char chars;
+                dyna_init(&chars);
+
+                readln(&chars);
+
+                StringView sv = sv_new(chars.data, chars.length);
+                bool success = sv_to_f64(sv, &value.as.floating);
+                dyna_destroy(&chars);
+
+                if (!success) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read float");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READLN_BOOL: {
+                Value value = {
+                    .type = VALUE_BOOL,
+                };
+
+                Dyna_Char chars;
+                dyna_init(&chars);
+
+                readln(&chars);
+
+                StringView sv = sv_new(chars.data, chars.length);
+                bool success = sv_to_bool(sv, &value.as.boolean);
+                dyna_destroy(&chars);
+
+                if (!success) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read bool");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
+            case OP_READLN_CHAR: {
+                Value value = {
+                    .type = VALUE_CHAR,
+                };
+
+                Dyna_Char chars;
+                dyna_init(&chars);
+
+                readln(&chars);
+
+                StringView sv = sv_new(chars.data, chars.length);
+                bool success = sv.length == 1;
+                if (success) value.as.character = sv.data[0]; // Assigning the character would cause problems if sv.length == 0
+                dyna_destroy(&chars);
+
+                if (!success) {
+                    vm_panic(self, chunk.lines.data[ip], "could not read char");
+                    return;
+                }
+
+                vm_push(self, value);
+            } break;
         }
     }
 
@@ -228,6 +360,25 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
     #undef UNARY_OP
     #undef COMP_OP
     #undef ARITH_OP
+}
+
+static void vm_panic(VM* self, size_t line, const char* fmt, ...) {
+    // TODO: print stack-trace (I haven't added functions yet)
+
+    (void) self;
+
+    fprintf(stderr, "Panic at line %zu: ", line + 1);
+
+    va_list args;
+    va_start(args, fmt);
+
+    vfprintf(stderr, fmt, args);
+
+    va_end(args);
+
+    fprintf(stderr, ".\n");
+
+    exit(-1);
 }
 
 static void vm_push(VM* self, Value value) {

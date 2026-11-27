@@ -86,6 +86,8 @@ bool sv_eq_cstr(StringView sv, const char* cstr) {
 }
 
 SvToIntResult sv_to_u64(StringView sv, u64* out) {
+    if (sv.length == 0) return SV_TO_INT_EMPTY;
+
     u64 n = 0;
 
     for (size_t i = 0; i < sv.length; i++) {
@@ -104,6 +106,8 @@ SvToIntResult sv_to_u64(StringView sv, u64* out) {
 }
 
 SvToIntResult sv_hex_to_u64(StringView sv, u64* out) {
+    if (sv.length == 0) return SV_TO_INT_EMPTY;
+
     u64 n = 0;
 
     for (size_t i = 0; i < sv.length; i++) {
@@ -122,6 +126,8 @@ SvToIntResult sv_hex_to_u64(StringView sv, u64* out) {
 }
 
 SvToIntResult sv_oct_to_u64(StringView sv, u64* out) {
+    if (sv.length == 0) return SV_TO_INT_EMPTY;
+
     u64 n = 0;
 
     for (size_t i = 0; i < sv.length; i++) {
@@ -140,6 +146,8 @@ SvToIntResult sv_oct_to_u64(StringView sv, u64* out) {
 }
 
 SvToIntResult sv_bin_to_u64(StringView sv, u64* out) {
+    if (sv.length == 0) return SV_TO_INT_EMPTY;
+
     u64 n = 0;
 
     for (size_t i = 0; i < sv.length; i++) {
@@ -157,6 +165,20 @@ SvToIntResult sv_bin_to_u64(StringView sv, u64* out) {
     return SV_TO_INT_OK;
 }
 
+SvToIntResult sv_to_i64(StringView sv, i64* out) {
+    bool negative = sv.length > 0 && sv.data[0] == '-';
+    if (negative) sv = sv_slice_from(sv, 1);
+
+    u64 unsigned_integer;
+    SvToIntResult result = sv_to_u64(sv, &unsigned_integer);
+
+    if (result != SV_TO_INT_OK) return result;
+    if (unsigned_integer > (u64) INT64_MAX + 1 || (!negative && unsigned_integer > INT64_MAX)) return SV_TO_INT_TOO_LARGE;
+
+    *out = negative ? -unsigned_integer : unsigned_integer;
+    return SV_TO_INT_OK;
+}
+
 bool sv_to_f64(StringView sv, f64* out) {
     char buf[sv.length + 1];
     memcpy(buf, sv.data, sv.length);
@@ -168,5 +190,17 @@ bool sv_to_f64(StringView sv, f64* out) {
     if (end_ptr != buf + sv.length) return false;
 
     *out = d;
+    return true;
+}
+
+bool sv_to_bool(StringView sv, bool* out) {
+    if (sv_eq_cstr(sv, "true")) {
+        *out = true;
+    } else if (sv_eq_cstr(sv, "false")) {
+        *out = false;
+    } else {
+        return false;
+    }
+
     return true;
 }

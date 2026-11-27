@@ -531,7 +531,7 @@ static ExprNode* parse_prefix_expr(Parser* self) {
             }
 
             SvToIntResult result = sv_to_int(number_text, &unsigned_integer);
-            assert(result != SV_TO_INT_INVALID_DIGIT && "Invalid digits should have been caught earlier");
+            assert(result != SV_TO_INT_INVALID_DIGIT && result != SV_TO_INT_EMPTY && "Invalid digits and empty strings should have been caught earlier");
 
             if (result == SV_TO_INT_TOO_LARGE || unsigned_integer > (u64) INT64_MAX + 1 || (!negative && unsigned_integer > INT64_MAX)) {
                 parser_error(self, "integer "SV_FMT" too large to fit in range", SV_ARG(token.text));
@@ -662,6 +662,23 @@ static ExprNode* parse_prefix_expr(Parser* self) {
                     .condition = condition,
                     .if_branch = if_branch,
                     .else_branch = else_branch,
+                },
+            });
+        }
+        case TT_KW_READ:
+        case TT_KW_READLN: {
+            Token token = parser_cur(self);
+            parser_advance(self);
+
+            TypeNode* type = parse_type(self);
+            if (!type) return NULL;
+
+            return parser_new_expr(self, (ExprNode) {
+                .type = EXPR_NODE_READ,
+                .as.read = {
+                    .token = token,
+                    .type = type,
+                    .is_readln = token.type == TT_KW_READLN,
                 },
             });
         }

@@ -72,6 +72,10 @@ static void expr_node_fprintln_indent(FILE* file, const ExprNode* expr, size_t i
                 expr_node_fprintln_indent(file, expr->as.if_else.else_branch, indent);
             }
         } break;
+        case EXPR_NODE_READ: {
+            fprintf(file, "Read:\n");
+            type_node_fprintln_indent(file, expr->as.read.type, indent);
+        } break;
     }
 }
 
