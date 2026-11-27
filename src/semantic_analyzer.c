@@ -522,11 +522,11 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
         }
         case EXPR_NODE_READ: {
             Type* type = analyze_type(self, expr->as.read.type);
-            if (!type) return NULL;
+            if (!type) return false;
 
             if (type->type != TYPE_PRIMITIVE) {
                 sema_error_reading_non_primitive(self, expr->as.read.token, type);
-                return NULL;
+                return false;
             }
 
             if (expr->as.read.is_readln) {
@@ -561,7 +561,8 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
                 }
             }
 
-            return type;
+            *out = from_type(type, false);
+            return true;
         }
     }
 

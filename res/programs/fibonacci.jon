@@ -1,4 +1,8 @@
-let n = 10;
+print 'n';
+print ':';
+print ' ';
+
+let n: int = read int;
 
 mut i = 0;
 mut x = 0;
