@@ -73,7 +73,7 @@ static void expr_node_fprintln_indent(FILE* file, const ExprNode* expr, size_t i
             }
         } break;
         case EXPR_NODE_READ: {
-            fprintf(file, "Read:\n");
+            fprintf(file, expr->as.read.is_readln ? "Readln:\n" : "Read:\n");
             type_node_fprintln_indent(file, expr->as.read.type, indent);
         } break;
     }
@@ -89,7 +89,7 @@ static void stat_node_fprintln_indent(FILE* file, const StatNode* stat, size_t i
             expr_node_fprintln_indent(file, (ExprNode*) stat->as.while_loop.body, indent);
         } break;
         case STAT_NODE_PRINT: {
-            fprintf(file, "Print:\n");
+            fprintf(file, stat->as.print.is_println ? "Println:\n" : "Print:\n");
             expr_node_fprintln_indent(file, stat->as.print.expr, indent);
         } break;
     }
