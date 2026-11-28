@@ -16,6 +16,7 @@
 '\12'; # '\n'
 '\101'; # 'A'
 # '\0000'; # Error: too many digits
+# '\0008'; # Error: only accepts octal digits (8 is not an octal digit)
 # '\8'; # Error: invalid escape sequence (8 is not an octal digit)
 
 # Hex escape sequences
@@ -23,7 +24,17 @@
 '\xa'; # '\n'
 '\xAA';
 # '\x000'; # Error: too many digits
-# '\xG'; # Error: expected at least one digit (G is not a hex digit)
+# '\xG'; # Error: only accepts hex digits (G is not a hex digit)
 
 # Error: invalid escape sequence
 # '\c';
+
+# Before, this was considered the same as '\n' (except on Windows, where it was '\r\n' and therefore an error)
+# Now, it's always an error
+# '
+# ';
+
+# Also, improved diagnostics for character literals in general (it doesn't consider the two quotes different unclosed characters)
+# 'aa'; # More than one character
+# ''; # Empty character literal
+# '; # Unclosed character literal

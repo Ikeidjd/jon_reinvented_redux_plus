@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 
 #include "char_utils.h"
 
@@ -64,6 +65,13 @@ StringView sv_trim_right(StringView sv) {
 
 StringView sv_trim(StringView sv) {
     return sv_trim_left(sv_trim_right(sv));
+}
+
+char sv_lshift(StringView* sv) {
+    assert(sv->length > 0 && "Can't lshift empty StringView");
+    char c = sv->data[0];
+    *sv = sv_slice_from(*sv, 1);
+    return c;
 }
 
 bool sv_eq(StringView a, StringView b) {

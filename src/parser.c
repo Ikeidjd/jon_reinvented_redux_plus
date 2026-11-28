@@ -587,14 +587,19 @@ static ExprNode* parse_prefix_expr(Parser* self) {
         }
         case TT_CHAR: {
             Token token = parser_cur(self);
-            parser_advance(self);
 
             // The text includes the quotes, so this is necessary to remove them
             StringView sv = sv_slice(token.text, 1, token.text.length - 2);
+
+            if (sv.length == 0) {
+                parser_error(self, "empty character literal");
+                return NULL;
+            }
+
             char c = sv.data[0];
 
-            if (sv.data[0] == '\\') {
-                switch (sv.data[1]) {
+            if (sv_lshift(&sv) == '\\') {
+                switch (sv_lshift(&sv)) {
                     case 'a': {
                         c = '\a';
                     } break;
@@ -629,22 +634,66 @@ static ExprNode* parse_prefix_expr(Parser* self) {
                         c = '\"';
                     } break;
                     case 'x': {
+                        if (sv.length == 0) {
+                            parser_error(self, "expected at least one digit for hex escape sequence");
+                            return NULL;
+                        }
+
                         c = 0;
-                        for (size_t i = 2; i < sv.length; i++) {
+                        for (size_t i = 0; sv.length > 0; i++) {
+                            char digit = sv.data[0];
+                            if (!is_hex_digit(digit)) {
+                                parser_error(self, "hex escape sequence only accepts hex digits");
+                                return NULL;
+                            }
+
+                            sv_lshift(&sv);
+                            if (i >= 2) {
+                                parser_error(self, "too many digits for hex escape sequence (maximum is 2)");
+                                return NULL;
+                            }
+
                             c *= 16;
-                            c += hex_digit_to_int(sv.data[i]);
+                            c += hex_digit_to_int(digit);
                         }
                     } break;
                     default: {
+                        // Unslice
+                        sv.data--;
+                        sv.length++;
+
+                        if (!is_oct_digit(sv.data[0])) {
+                            parser_error(self, "invalid escape sequence");
+                            return NULL;
+                        }
+
                         c = 0;
-                        for (size_t i = 1; i < sv.length; i++) {
+                        for (size_t i = 0; sv.length > 0; i++) {
+                            char digit = sv.data[0];
+                            if (!is_oct_digit(digit)) {
+                                parser_error(self, "octal escape sequence only accepts octal digits");
+                                return NULL;
+                            }
+
+                            sv_lshift(&sv);
+                            if (i >= 3) {
+                                parser_error(self, "too many digits for octal escape sequence (maximum is 3)");
+                                return NULL;
+                            }
+
                             c *= 8;
-                            c += sv.data[i] - '0';
+                            c += digit - '0';
                         }
                     } break;
                 }
             }
 
+            if (sv.length > 0) {
+                parser_error(self, "more than one character in character literal");
+                return NULL;
+            }
+
+            parser_advance(self);
             return parser_new_expr(self, (ExprNode) {
                 .type = EXPR_NODE_CHAR,
                 .as.literal = {
