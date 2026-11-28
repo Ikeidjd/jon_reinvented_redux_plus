@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <assert.h>
 
+#include "print_utils.h"
 #include "little_endian_utils.h"
 
 const char* opcode_to_string(Opcode opcode) {
@@ -279,7 +280,8 @@ static void _chunk_disassemble_one(Chunk self, size_t* offset) {
         } break;
         case OP_LOAD_CHAR: {
             chunk_disassemble_simple(self, offset);
-            printf(" '%c'", chunk_get_u8(self, (*offset)++));
+            putchar(' ');
+            char_repr_print(chunk_get_u8(self, (*offset)++));
         } break;
         case OP_GET_LOCAL:
         case OP_SET_LOCAL:

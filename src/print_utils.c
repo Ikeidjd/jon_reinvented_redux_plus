@@ -30,6 +30,15 @@ void char_repr_fprint(FILE* file, char c) {
         case '\v': {
             fprintf(file, "\\v");
         } break;
+        case '\\': {
+            fprintf(file, "\\\\");
+        } break;
+        case '\'': {
+            fprintf(file, "\\\'");
+        } break;
+        case '\"': {
+            fprintf(file, "\\\"");
+        } break;
         default: {
             if (is_ascii_printable(c)) {
                 fputc(c, file);
