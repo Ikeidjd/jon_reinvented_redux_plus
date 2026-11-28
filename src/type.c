@@ -17,6 +17,9 @@ void type_fprint(FILE* file, const Type* type) {
         case TYPE_MONOSTATE: {
             fprintf(file, "monostate");
         } break;
+        case TYPE_STRING: {
+            fprintf(file, "string");
+        } break;
     }
 }
 
@@ -33,6 +36,7 @@ bool type_eq(Type* a, Type* b) {
         case TYPE_PRIMITIVE:
             return ((PrimitiveType*) a)->type == ((PrimitiveType*) b)->type;
         case TYPE_MONOSTATE:
+        case TYPE_STRING:
             return true;
     }
     
@@ -93,7 +97,7 @@ PrimitiveType* primitive_type_new(TypeArena* arena, PrimitiveTypeType primitive_
     PrimitiveType type = {
         .header = {
             .type = TYPE_PRIMITIVE,
-            .hash = (hash_t) primitive_type + 1, // monostate is 0, so we add 1 here
+            .hash = (hash_t) ((primitive_type << 8) + TYPE_PRIMITIVE),
         },
         .type = primitive_type,
     };
@@ -101,10 +105,10 @@ PrimitiveType* primitive_type_new(TypeArena* arena, PrimitiveTypeType primitive_
     return (PrimitiveType*) type_arena_get_or_insert(arena, type);
 }
 
-Type* monostate_type_new(TypeArena* arena) {
+Type* basic_type_new(TypeArena* arena, TypeType type_type) {
     Type type = {
-        .type = TYPE_MONOSTATE,
-        .hash = 0,
+        .type = type_type,
+        .hash = (hash_t) type_type,
     };
 
     return type_arena_get_or_insert(arena, type);

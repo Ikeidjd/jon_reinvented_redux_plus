@@ -13,6 +13,7 @@
 typedef enum {
     TYPE_PRIMITIVE,
     TYPE_MONOSTATE,
+    TYPE_STRING,
 } TypeType;
 
 typedef struct Type {
@@ -53,4 +54,4 @@ void type_arena_init(TypeArena* arena);
 void type_arena_destroy(TypeArena* arena);
 
 PrimitiveType* primitive_type_new(TypeArena* arena, PrimitiveTypeType primitive_type);
-Type* monostate_type_new(TypeArena* arena);
+Type* basic_type_new(TypeArena* arena, TypeType type_type);

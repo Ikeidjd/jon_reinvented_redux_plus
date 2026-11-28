@@ -23,6 +23,7 @@ typedef enum {
     EXPR_NODE_FLOAT,
     EXPR_NODE_BOOL,
     EXPR_NODE_CHAR,
+    EXPR_NODE_STRING,
     EXPR_NODE_VAR,
     EXPR_NODE_UNARY_OP,
     EXPR_NODE_BIN_OP,
@@ -41,6 +42,7 @@ typedef struct {
         f64 floating;
         bool boolean;
         char character;
+        StringView string;
     } as;
 } LiteralNode;
 
@@ -196,6 +198,7 @@ struct DeclNode {
 typedef enum {
     TYPE_NODE_PRIMITIVE,
     TYPE_NODE_MONOSTATE,
+    TYPE_NODE_STRING,
 } TypeNodeType;
 
 typedef struct {
@@ -205,12 +208,12 @@ typedef struct {
 
 typedef struct {
     Token token;
-} MonostateTypeNode;
+} BasicTypeNode;
 
 struct TypeNode {
     union {
         PrimitiveTypeNode primitive_type;
-        MonostateTypeNode monostate_type;
+        BasicTypeNode basic_type;
     } as;
     TypeNodeType type;
 };

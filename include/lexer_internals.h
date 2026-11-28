@@ -25,6 +25,8 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c);
 
 static bool lexer_skip_char(Lexer* self);
 
+static bool lexer_skip_string(Lexer* self);
+
 static TokenType lexer_skip_identifier(Lexer* self);
 
 static void lexer_skip_whitespace(Lexer* self);

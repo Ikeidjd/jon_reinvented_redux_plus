@@ -27,12 +27,19 @@ do { \
     (dyna)->capacity = 0; \
 } while (0)
 
+#define dyna_expand(dyna) \
+do { \
+    (dyna)->capacity *= 2; \
+    (dyna)->data = realloc((dyna)->data, (dyna)->capacity * sizeof((dyna)->data[0])); \
+} while (0)
+
 #define dyna_append(dyna, elem) \
 do { \
-    if ((dyna)->length >= (dyna)->capacity) { \
-        (dyna)->capacity *= 2; \
-        (dyna)->data = realloc((dyna)->data, (dyna)->capacity * sizeof((dyna)->data[0])); \
-    } \
-\
+    if ((dyna)->length >= (dyna)->capacity) dyna_expand(dyna); \
     (dyna)->data[(dyna)->length++] = elem; \
+} while (0)
+
+#define dyna_expand_to_at_least(dyna, size) \
+do { \
+    while ((dyna)->capacity < size) dyna_expand(dyna); \
 } while (0)

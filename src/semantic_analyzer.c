@@ -142,25 +142,13 @@ static void sema_error_assign_to_immutable(SemanticAnalyzer* self, Token token) 
     token_show_in_line(stderr, token);
 }
 
-static void sema_error_casting_non_primitives(SemanticAnalyzer* self, Token token, Type* src, Type* dst) {
-    (void) self;
-
-    fprintf(stderr, "Semantic error on line %zu: casting is only supported between primitive types, not between ", token.line_number + 1);
-    type_fprint(stderr, src);
-    fprintf(stderr, " and ");
-    type_fprint(stderr, dst);
-    fprintf(stderr, ".\n");
-
-    token_show_in_line(stderr, token);
-}
-
-static void sema_error_casting(SemanticAnalyzer* self, Token token, PrimitiveType* src, PrimitiveType* dst) {
+static void sema_error_casting(SemanticAnalyzer* self, Token token, Type* src, Type* dst) {
     (void) self;
 
     fprintf(stderr, "Semantic error on line %zu: cannot cast from ", token.line_number + 1);
-    type_fprint(stderr, (Type*) src);
+    type_fprint(stderr, src);
     fprintf(stderr, " to ");
-    type_fprint(stderr, (Type*) dst);
+    type_fprint(stderr, dst);
     fprintf(stderr, ".\n");
 
     token_show_in_line(stderr, token);
@@ -224,6 +212,49 @@ static void sema_error_too_many_vars(SemanticAnalyzer* self, Token token) {
     token_show_in_line(stderr, token);
 }
 
+static bool can_cast(Type* src, Type* dst) {
+    if (!src || !dst) return false;
+
+    switch (src->type) {
+        case TYPE_PRIMITIVE:
+            break;
+        case TYPE_MONOSTATE:
+        case TYPE_STRING:
+            return false;
+    }
+
+    switch (dst->type) {
+        case TYPE_PRIMITIVE:
+            break;
+        case TYPE_MONOSTATE:
+            return false;
+        case TYPE_STRING:
+            return true;
+    }
+
+    PrimitiveType* src_type = (PrimitiveType*) src;
+    PrimitiveType* dst_type = (PrimitiveType*) dst;
+
+    if (src->type == dst->type) return true;
+
+    switch (src_type->type) {
+        case PRIMITIVE_TYPE_INT: {
+            return dst_type->type == PRIMITIVE_TYPE_FLOAT || dst_type->type == PRIMITIVE_TYPE_CHAR;
+        }
+        case PRIMITIVE_TYPE_FLOAT: {
+            return dst_type->type == PRIMITIVE_TYPE_INT;
+        }
+        case PRIMITIVE_TYPE_BOOL: {
+            return dst_type->type == PRIMITIVE_TYPE_INT;
+        }
+        case PRIMITIVE_TYPE_CHAR: {
+            return dst_type->type == PRIMITIVE_TYPE_INT;
+        }
+    }
+
+    assert(false && "Unreachable");
+}
+
 static bool analyze_node(SemanticAnalyzer* self, Node* node) {
     switch (node->type) {
         case NODE_EXPR: {
@@ -264,6 +295,10 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
         }
         case EXPR_NODE_CHAR: {
             *out = from_type((Type*) primitive_type_new(&self->arena, PRIMITIVE_TYPE_CHAR), false);
+            return true;
+        }
+        case EXPR_NODE_STRING: {
+            *out = from_type((Type*) basic_type_new(&self->arena, TYPE_STRING), false);
             return true;
         }
         case EXPR_NODE_VAR: {
@@ -325,7 +360,10 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
             Type* float_type = (Type*) primitive_type_new(&self->arena, PRIMITIVE_TYPE_FLOAT);
 
             switch (expr->as.bin_op.type) {
-                case BIN_ADD:
+                case BIN_ADD: {
+                    if (left.type == basic_type_new(&self->arena, TYPE_STRING)) break;
+                    __attribute__((fallthrough));
+                }
                 case BIN_SUB:
                 case BIN_MUL:
                 case BIN_DIV: {
@@ -394,53 +432,33 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
             Type* dst = analyze_type(self, expr->as.cast.type);
             if (!dst) return false;
 
-            if (!src.type || src.type->type != TYPE_PRIMITIVE || dst->type != TYPE_PRIMITIVE) {
-                sema_error_casting_non_primitives(self, expr->as.cast.token, src.type, dst);
+            if (!can_cast(src.type, dst)) {
+                sema_error_casting(self, expr->as.cast.token, src.type, dst);
                 return false;
             }
 
-            PrimitiveType* src_type = (PrimitiveType*) src.type;
-            PrimitiveType* dst_type = (PrimitiveType*) dst;
-
-            switch (src_type->type) {
-                case PRIMITIVE_TYPE_INT: {
-                    if (dst_type->type != PRIMITIVE_TYPE_INT && dst_type->type != PRIMITIVE_TYPE_FLOAT && dst_type->type != PRIMITIVE_TYPE_CHAR) {
-                        sema_error_casting(self, expr->as.cast.token, src_type, dst_type);
-                        return false;
+            switch (dst->type) {
+                case TYPE_PRIMITIVE: {
+                    switch (((PrimitiveType*) dst)->type) {
+                        case PRIMITIVE_TYPE_INT: {
+                            expr->as.cast.cast_opcode = OP_CAST_INT;
+                        } break;
+                        case PRIMITIVE_TYPE_FLOAT: {
+                            expr->as.cast.cast_opcode = OP_CAST_FLOAT;
+                        } break;
+                        case PRIMITIVE_TYPE_BOOL: {
+                            expr->as.cast.cast_opcode = OP_CAST_BOOL;
+                        } break;
+                        case PRIMITIVE_TYPE_CHAR: {
+                            expr->as.cast.cast_opcode = OP_CAST_CHAR;
+                        } break;
                     }
                 } break;
-                case PRIMITIVE_TYPE_FLOAT: {
-                    if (dst_type->type != PRIMITIVE_TYPE_INT && dst_type->type != PRIMITIVE_TYPE_FLOAT) {
-                        sema_error_casting(self, expr->as.cast.token, src_type, dst_type);
-                        return false;
-                    }
+                case TYPE_MONOSTATE: {
+                    assert(false && "Unreachable");
                 } break;
-                case PRIMITIVE_TYPE_BOOL: {
-                    if (dst_type->type != PRIMITIVE_TYPE_INT && dst_type->type != PRIMITIVE_TYPE_BOOL) {
-                        sema_error_casting(self, expr->as.cast.token, src_type, dst_type);
-                        return false;
-                    }
-                } break;
-                case PRIMITIVE_TYPE_CHAR: {
-                    if (dst_type->type != PRIMITIVE_TYPE_INT && dst_type->type != PRIMITIVE_TYPE_CHAR) {
-                        sema_error_casting(self, expr->as.cast.token, src_type, dst_type);
-                        return false;
-                    }
-                } break;
-            }
-
-            switch (dst_type->type) {
-                case PRIMITIVE_TYPE_INT: {
-                    expr->as.cast.cast_opcode = OP_CAST_INT;
-                } break;
-                case PRIMITIVE_TYPE_FLOAT: {
-                    expr->as.cast.cast_opcode = OP_CAST_FLOAT;
-                } break;
-                case PRIMITIVE_TYPE_BOOL: {
-                    expr->as.cast.cast_opcode = OP_CAST_BOOL;
-                } break;
-                case PRIMITIVE_TYPE_CHAR: {
-                    expr->as.cast.cast_opcode = OP_CAST_CHAR;
+                case TYPE_STRING: {
+                    expr->as.cast.cast_opcode = OP_CAST_STRING;
                 } break;
             }
 
@@ -468,7 +486,7 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
             return true;
         }
         case EXPR_NODE_BLOCK: {
-            TypeAndMutability type = from_type(monostate_type_new(&self->arena), false);
+            TypeAndMutability type = from_type(basic_type_new(&self->arena, TYPE_MONOSTATE), false);
             bool success = true;
 
             sema_start_block(self);
@@ -512,7 +530,7 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
                     sema_error_incompatible_types_for_if_branches(self, expr->as.if_else.token, if_branch.type, else_branch.type);
                     success = false;
                 }
-            } else if (if_branch.type != monostate_type_new(&self->arena)) {
+            } else if (if_branch.type != basic_type_new(&self->arena, TYPE_MONOSTATE)) {
                 sema_error_no_else_branch_for_non_monostate_if(self, expr->as.if_else.token, if_branch.type);
                 success = false;
             }
@@ -583,7 +601,7 @@ static bool analyze_stat(SemanticAnalyzer* self, StatNode* stat) {
             TypeAndMutability body;
             success &= analyze_expr(self, (ExprNode*) stat->as.while_loop.body, &body);
 
-            if (success && body.type != (Type*) monostate_type_new(&self->arena)) {
+            if (success && body.type != basic_type_new(&self->arena, TYPE_MONOSTATE)) {
                 sema_error_loop_body_returns_value(self, stat->as.while_loop.token, body.type);
                 success = false;
             }
@@ -641,7 +659,10 @@ static Type* analyze_type(SemanticAnalyzer* self, TypeNode* type) {
             return (Type*) primitive_type_new(&self->arena, type->as.primitive_type.type);
         }
         case TYPE_NODE_MONOSTATE: {
-            return monostate_type_new(&self->arena);
+            return basic_type_new(&self->arena, TYPE_MONOSTATE);
+        }
+        case TYPE_NODE_STRING: {
+            return basic_type_new(&self->arena, TYPE_STRING);
         }
     }
 

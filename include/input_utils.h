@@ -2,15 +2,13 @@
 
 #include "typedef_utils.h"
 #include "string_view.h"
-#include "dynamic_array.h"
+#include "string_builder.h"
 
-typedef DynamicArray(char) Dyna_Char;
-
-void read_until(Dyna_Char* chars, bool (*predicate)(char c));
-void read_while(Dyna_Char* chars, bool (*predicate)(char c));
+void read_until(StringBuilder* chars, bool (*predicate)(char c));
+void read_while(StringBuilder* chars, bool (*predicate)(char c));
 
 void read_skip_whitespace(void);
-void readln(Dyna_Char* chars);
+void readln(StringBuilder* chars);
 
 SvToIntResult read_i64(i64* out);
 bool read_f64(f64* out);

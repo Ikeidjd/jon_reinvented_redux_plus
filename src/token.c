@@ -15,11 +15,13 @@ const char* tt_repr(TokenType tt) {
 const char* tt_error_message_name(TokenType tt) {
     switch (tt) {
         case TT_INT:
-            return "integer";
+            return "int";
         case TT_FLOAT:
             return "float";
         case TT_CHAR:
             return "char";
+        case TT_STRING:
+            return "string";
         case TT_PLUS:
             return "'+'";
         case TT_MINUS:
@@ -110,6 +112,8 @@ const char* tt_error_message_name(TokenType tt) {
             return "keyword 'char'";
         case TT_KW_MONOSTATE:
             return "keyword 'monostate'";
+        case TT_KW_STRING:
+            return "keyword 'string'";
         case TT_EOF:
             return "end of file";
     }
@@ -122,6 +126,7 @@ bool tt_is_keyword(TokenType tt) {
         case TT_INT:
         case TT_FLOAT:
         case TT_CHAR:
+        case TT_STRING:
         case TT_PLUS:
         case TT_MINUS:
         case TT_TIMES:
@@ -169,6 +174,7 @@ bool tt_is_keyword(TokenType tt) {
         case TT_KW_FALSE:
         case TT_KW_CHAR:
         case TT_KW_MONOSTATE:
+        case TT_KW_STRING:
             return true;
     }
 

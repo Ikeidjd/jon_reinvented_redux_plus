@@ -5,7 +5,7 @@
 
 #include "char_utils.h"
 
-void read_until(Dyna_Char* chars, bool (*predicate)(char c)) {
+void read_until(StringBuilder* chars, bool (*predicate)(char c)) {
     while (true) {
         char c = getchar();
 
@@ -20,7 +20,7 @@ void read_until(Dyna_Char* chars, bool (*predicate)(char c)) {
     assert(false && "Unreachable");
 }
 
-void read_while(Dyna_Char* chars, bool (*predicate)(char c)) {
+void read_while(StringBuilder* chars, bool (*predicate)(char c)) {
     while (true) {
         char c = getchar();
 
@@ -50,14 +50,14 @@ static bool is_newline(char c) {
     return c == '\n';
 }
 
-void readln(Dyna_Char* chars) {
+void readln(StringBuilder* chars) {
     read_until(chars, is_newline);
     getchar(); // Consume the newline
     if (chars->data[chars->length - 1] == '\r') chars->length--;
 }
 
 SvToIntResult read_i64(i64* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     read_skip_whitespace();
@@ -79,7 +79,7 @@ SvToIntResult read_i64(i64* out) {
 }
 
 bool read_f64(f64* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     read_skip_whitespace();
@@ -113,7 +113,7 @@ char read_char(void) {
 }
 
 bool read_bool(bool* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     read_skip_whitespace();
@@ -128,7 +128,7 @@ bool read_bool(bool* out) {
 }
 
 SvToIntResult readln_i64(i64* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     readln(&chars);
@@ -141,7 +141,7 @@ SvToIntResult readln_i64(i64* out) {
 }
 
 bool readln_f64(f64* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     readln(&chars);
@@ -154,7 +154,7 @@ bool readln_f64(f64* out) {
 }
 
 bool readln_char(char* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     readln(&chars);
@@ -167,7 +167,7 @@ bool readln_char(char* out) {
 }
 
 bool readln_bool(bool* out) {
-    Dyna_Char chars;
+    StringBuilder chars;
     dyna_init(&chars);
 
     readln(&chars);

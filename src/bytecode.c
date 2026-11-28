@@ -131,7 +131,7 @@ MAKE_CHUNK_DISASSEMBLE_LE(u16, U16_FMT)
 MAKE_CHUNK_DISASSEMBLE_LE(f64, "%f")
 MAKE_CHUNK_DISASSEMBLE_LE(f32, "%f")
 
-static void _chunk_disassemble_one(Chunk self, size_t* offset) {
+static void _chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t* offset) {
     printf("BYTE %03zu: ", *offset);
 
     switch ((Opcode) self.bytes.data[*offset]) {
@@ -158,6 +158,7 @@ static void _chunk_disassemble_one(Chunk self, size_t* offset) {
         case OP_CAST_FLOAT:
         case OP_CAST_BOOL:
         case OP_CAST_CHAR:
+        case OP_CAST_STRING:
         case OP_LOAD_MONOSTATE:
         case OP_POP:
         case OP_DUP:
@@ -192,6 +193,15 @@ static void _chunk_disassemble_one(Chunk self, size_t* offset) {
             putchar(' ');
             char_repr_print(chunk_get_u8(self, (*offset)++));
         } break;
+        case OP_LOAD_CONSTANT: {
+            chunk_disassemble_simple(self, offset);
+
+            u16 index = from_le_u16(self.bytes.data + *offset);
+            *offset += 2;
+
+            printf(" "U16_FMT" ", index);
+            value_print(constant_pool.data[index]);
+        } break;
         case OP_GET_LOCAL:
         case OP_SET_LOCAL:
         case OP_END_BLOCK:
@@ -208,14 +218,14 @@ static void _chunk_disassemble_one(Chunk self, size_t* offset) {
     printf("\n");
 }
 
-void chunk_disassemble_one(Chunk self, size_t offset) {
-    _chunk_disassemble_one(self, &offset);
+void chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t offset) {
+    _chunk_disassemble_one(self, constant_pool, &offset);
 }
 
-void chunk_disassemble(Chunk self) {
+void chunk_disassemble(Chunk self, Dyna_Value constant_pool) {
     size_t offset = 0;
 
     while (offset < self.bytes.length) {
-        _chunk_disassemble_one(self, &offset);
+        _chunk_disassemble_one(self, constant_pool, &offset);
     }
 }

@@ -49,9 +49,7 @@ static void sema_error_undeclared_variable(SemanticAnalyzer* self, Token token);
 
 static void sema_error_assign_to_immutable(SemanticAnalyzer* self, Token token);
 
-static void sema_error_casting_non_primitives(SemanticAnalyzer* self, Token token, Type* src, Type* dst);
-
-static void sema_error_casting(SemanticAnalyzer* self, Token token, PrimitiveType* src, PrimitiveType* dst);
+static void sema_error_casting(SemanticAnalyzer* self, Token token, Type* src, Type* dst);
 
 static void sema_error_non_bool_for_condition(SemanticAnalyzer* self, Token token, Type* type);
 
@@ -64,6 +62,8 @@ static void sema_error_loop_body_returns_value(SemanticAnalyzer* self, Token tok
 static void sema_error_reading_non_primitive(SemanticAnalyzer* self, Token token, Type* type);
 
 static void sema_error_too_many_vars(SemanticAnalyzer* self, Token token);
+
+static bool can_cast(Type* src, Type* dst);
 
 static bool analyze_node(SemanticAnalyzer* self, Node* node);
 

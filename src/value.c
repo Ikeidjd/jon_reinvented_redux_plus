@@ -1,6 +1,10 @@
 #include "value.h"
 
+#include <string.h>
 #include <assert.h>
+
+#include "string_view.h"
+#include "string_builder.h"
 
 #define MAKE_VALUE_BIN_OP_INT_AND_FLOAT(op_name, op_symbol) \
 Value value_ ## op_name(Value a, Value b) { \
@@ -23,6 +27,8 @@ Value value_ ## op_name(Value a, Value b) { \
             assert(false && "Can't "#op_name" char"); \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
@@ -46,12 +52,13 @@ Value value_ ## op_name(Value a, Value b) { \
             assert(false && "Can't "#op_name" char"); \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
 }
 
-MAKE_VALUE_BIN_OP_INT_AND_FLOAT(add, +)
 MAKE_VALUE_BIN_OP_INT_AND_FLOAT(sub, -)
 MAKE_VALUE_BIN_OP_INT_AND_FLOAT(mul, *)
 MAKE_VALUE_BIN_OP_INT_AND_FLOAT(div, /)
@@ -62,6 +69,66 @@ MAKE_VALUE_BIN_OP_INT(bit_xor, ^)
 MAKE_VALUE_BIN_OP_INT(bit_or, |)
 MAKE_VALUE_BIN_OP_INT(bit_lshift, <<)
 MAKE_VALUE_BIN_OP_INT(bit_rshift, >>)
+
+Value value_add(Value a, Value b) {
+    assert(a.type == b.type && "Values must be the same type to add");
+
+    switch (a.type) {
+        case VALUE_INT:
+            return (Value) {
+                .type = a.type,
+                .as.integer = a.as.integer + b.as.integer,
+            };
+        case VALUE_FLOAT:
+            return (Value) {
+                .type = a.type,
+                .as.floating = a.as.floating + b.as.floating,
+            };
+        case VALUE_BOOL:
+            assert(false && "Can't add bool");
+        case VALUE_CHAR:
+            assert(false && "Can't add char");
+        case VALUE_MONOSTATE:
+            assert(false && "Can't add monostate");
+        case VALUE_OBJECT:
+            return (Value) {
+                .type = VALUE_OBJECT,
+                .as.object = object_add(a.as.object, b.as.object),
+            };
+    }
+
+    assert(false && "Unreachable");
+}
+
+Object* object_add(Object* a, Object* b) {
+    assert(a->type == b->type && "Objects must be the same type to add");
+
+    switch (a->type) {
+        case OBJECT_STRING: {
+            StringObject* astr = (StringObject*) a;
+            StringObject* bstr = (StringObject*) b;
+
+            StringObject* c = malloc(sizeof(*c));
+            size_t length = astr->length + bstr->length;
+
+            *c = (StringObject) {
+                .header = {
+                    .type = OBJECT_STRING,
+                },
+                .data = malloc(length),
+                .length = length,
+            };
+
+            memcpy(c->data, astr->data, astr->length);
+            memcpy(c->data + astr->length, bstr->data, bstr->length);
+
+
+            return (Object*) c;
+        }
+    }
+
+    assert(false && "Unreachable");
+}
 
 bool value_eq(Value a, Value b) {
     assert(a.type == b.type && "Values must be the same type to eq");
@@ -77,6 +144,8 @@ bool value_eq(Value a, Value b) {
             return a.as.character == b.as.character;
         case VALUE_MONOSTATE:
             return true;
+        case VALUE_OBJECT:
+            assert(false && "todo");
     }
 
     assert(false && "Unreachable");
@@ -96,6 +165,8 @@ bool value_ne(Value a, Value b) {
             return a.as.character != b.as.character;
         case VALUE_MONOSTATE:
             return false;
+        case VALUE_OBJECT:
+            return !value_eq(a, b);
     }
 
     assert(false && "Unreachable");
@@ -116,6 +187,8 @@ bool value_ ## op_name(Value a, Value b) { \
             return a.as.character op_symbol b.as.character; \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
@@ -145,6 +218,8 @@ Value value_ ## op_name(Value value) { \
             assert(false && "Can't "#op_name" char"); \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
@@ -166,6 +241,8 @@ Value value_ ## op_name(Value value) { \
             assert(false && "Can't "#op_name" char"); \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
@@ -187,6 +264,8 @@ Value value_ ## op_name(Value value) { \
             assert(false && "Can't "#op_name" char"); \
         case VALUE_MONOSTATE: \
             assert(false && "Can't "#op_name" monostate"); \
+        case VALUE_OBJECT: \
+            assert(false && "Can't "#op_name" object"); \
     } \
 \
     assert(false && "Unreachable"); \
@@ -217,6 +296,8 @@ Value value_cast_int(Value value) {
             };
         case VALUE_MONOSTATE:
             assert(false && "Can't cast monostate to int");
+        case VALUE_OBJECT:
+            assert(false && "Can't cast object to int");
     }
 
     assert(false && "Unreachable");
@@ -237,6 +318,8 @@ Value value_cast_float(Value value) {
             assert(false && "Can't cast char to float");
         case VALUE_MONOSTATE:
             assert(false && "Can't cast monostate to float");
+        case VALUE_OBJECT:
+            assert(false && "Can't cast object to float");
     }
 
     assert(false && "Unreachable");
@@ -257,6 +340,8 @@ Value value_cast_bool(Value value) {
             assert(false && "Can't cast char to bool");
         case VALUE_MONOSTATE:
             assert(false && "Can't cast monostate to bool");
+        case VALUE_OBJECT:
+            assert(false && "Can't cast object to bool");
     }
 
     assert(false && "Unreachable");
@@ -277,9 +362,52 @@ Value value_cast_char(Value value) {
             return value;
         case VALUE_MONOSTATE:
             assert(false && "Can't cast monostate to char");
+        case VALUE_OBJECT:
+            assert(false && "Can't cast object to char");
     }
 
     assert(false && "Unreachable");
+}
+
+Value value_cast_string(Value value) {
+    // Important: do not destroy sb, as the created string object takes ownership of its memory
+    StringBuilder sb;
+    dyna_init(&sb);
+
+    switch (value.type) {
+        case VALUE_INT: {
+            sb_appendf(&sb, I64_FMT, value.as.integer);
+        } break;
+        case VALUE_FLOAT: {
+            sb_appendf(&sb, "%f", value.as.floating);
+        } break;
+        case VALUE_BOOL: {
+            sb_appendf(&sb, value.as.boolean ? "true" : "false");
+        } break;
+        case VALUE_CHAR: {
+            sb_appendf(&sb, "%c", value.as.character);
+        } break;
+        case VALUE_MONOSTATE: {
+            sb_appendf(&sb, "{}");
+        } break;
+        case VALUE_OBJECT: {
+            assert(false && "todo");
+        } break;
+    }
+
+    StringObject* string = malloc(sizeof(*string));
+    *string = (StringObject) {
+        .header = {
+            .type = OBJECT_STRING,
+        },
+        .data = sb.data,
+        .length = sb.length,
+    };
+
+    return (Value) {
+        .type = VALUE_OBJECT,
+        .as.object = (Object*) string,
+    };
 }
 
 void value_fprint(FILE* file, Value value) {
@@ -298,6 +426,9 @@ void value_fprint(FILE* file, Value value) {
         } break;
         case VALUE_MONOSTATE: {
             fprintf(file, "{}");
+        } break;
+        case VALUE_OBJECT: {
+            object_fprint(file, value.as.object);
         } break;
     }
 }
@@ -318,6 +449,27 @@ void value_repr_fprint(FILE* file, Value value) {
         } break;
         case VALUE_MONOSTATE: {
             fprintf(file, "{}");
+        } break;
+        case VALUE_OBJECT: {
+            object_repr_fprint(file, value.as.object);
+        } break;
+    }
+}
+
+void object_fprint(FILE* file, const Object* object) {
+    switch (object->type) {
+        case OBJECT_STRING: {
+            StringObject* string = (StringObject*) object;
+            fprintf(file, SV_FMT, SV_ARG(*string));
+        } break;
+    }
+}
+
+void object_repr_fprint(FILE* file, const Object* object) {
+    switch (object->type) {
+        case OBJECT_STRING: {
+            StringObject* string = (StringObject*) object;
+            fprintf(file, "\""SV_FMT"\"", SV_ARG(*string));
         } break;
     }
 }

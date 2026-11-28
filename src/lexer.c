@@ -29,6 +29,7 @@ static Keyword keywords[] = {
     { "true", TT_KW_TRUE },
     { "false", TT_KW_FALSE },
     { "char", TT_KW_CHAR },
+    { "string", TT_KW_STRING },
     { "monostate", TT_KW_MONOSTATE },
 };
 
@@ -132,6 +133,10 @@ static bool lexer_next(Lexer* self, Token* out) {
             tt = TT_CHAR;
             if (!lexer_skip_char(self)) return false;
         } break;
+        case '\"': {
+            tt = TT_STRING;
+            if (!lexer_skip_string(self)) return false;
+        } break;
         case '\0': {
             tt = TT_EOF;
         } break;
@@ -223,8 +228,6 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c) {
 }
 
 static bool lexer_skip_char(Lexer* self) {
-    bool out = true;
-
     // Consumes any character literal no matter what it has inside the quotes
     // The parser validates it later
     while (lexer_peek(self) != '\'' && lexer_peek(self) != '\n' && lexer_peek(self) != '\0') {
@@ -240,7 +243,26 @@ static bool lexer_skip_char(Lexer* self) {
         return false;
     }
 
-    return out;
+    return true;
+}
+
+static bool lexer_skip_string(Lexer* self) {
+    // Consumes any string literal no matter what it has inside the quotes
+    // The parser validates it later
+    while (lexer_peek(self) != '\"' && lexer_peek(self) != '\n' && lexer_peek(self) != '\0') {
+        if (lexer_peek(self) == '\\') {
+            lexer_advance(self);
+        }
+
+        lexer_advance(self);
+    }
+
+    if (!lexer_matches(self, '\"')) {
+        lexer_error(self, "unclosed string literal");
+        return false;
+    }
+
+    return true;
 }
 
 static TokenType lexer_skip_identifier(Lexer* self) {

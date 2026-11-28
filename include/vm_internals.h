@@ -5,11 +5,12 @@
 #define STACK_CAPACITY 65536
 
 typedef struct {
+    Dyna_Value constant_pool;
     Value stack[STACK_CAPACITY];
     u16 sp;
 } VM;
 
-static void vm_init(VM* self);
+static void vm_init(VM* self, Dyna_Value constant_pool);
 
 static void vm_execute_chunk(VM* self, Chunk chunk);
 

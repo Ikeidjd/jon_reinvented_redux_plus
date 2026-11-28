@@ -1,0 +1,8 @@
+let s = "Hello, world!";
+let s: string = s;
+println s;
+
+let name: string = "Jon";
+let age: int = 10;
+
+println "My name is " + name + ".\nMy age is " + age as string + ".";

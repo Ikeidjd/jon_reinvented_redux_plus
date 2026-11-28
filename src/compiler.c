@@ -1,12 +1,14 @@
 #include "compiler.h"
 #include "compiler_internals.h"
 
+#include <string.h>
 #include <assert.h>
 
 #include "little_endian_utils.h"
 
-void compile_program(Program program, Chunk* chunk) {
+void compile_program(Program program, Dyna_Value* constant_pool, Chunk* chunk) {
     Compiler self = {
+        .constant_pool = *constant_pool,
         .chunk = *chunk,
     };
 
@@ -14,6 +16,7 @@ void compile_program(Program program, Chunk* chunk) {
         compile_node(&self, program.data[i]);
     }
 
+    *constant_pool = self.constant_pool;
     *chunk = self.chunk;
 }
 
@@ -111,6 +114,31 @@ static void compile_expr(Compiler* self, ExprNode* expr) {
         } break;
         case EXPR_NODE_CHAR: {
             chunk_emit_load_char(&self->chunk, expr->as.literal.as.character, expr->as.literal.token.line_number);
+        } break;
+        case EXPR_NODE_STRING: {
+            StringObject* string = malloc(sizeof(*string));
+            size_t length = expr->as.literal.as.string.length;
+
+            *string = (StringObject) {
+                .header = {
+                    .type = OBJECT_STRING,
+                },
+                .data = malloc(length),
+                .length = length,
+            };
+
+            memcpy(string->data, expr->as.literal.as.string.data, length);
+
+            Value value = {
+                .type = VALUE_OBJECT,
+                .as.object = (Object*) string,
+            };
+
+            dyna_append(&self->constant_pool, value);
+
+            u8 buf[2];
+            to_le_u16(self->constant_pool.length - 1, buf);
+            chunk_emit_args(&self->chunk, OP_LOAD_CONSTANT, 2, buf, expr->as.literal.token.line_number);
         } break;
         case EXPR_NODE_VAR: {
             chunk_emit_get_local(&self->chunk, expr->as.var.stack_index, expr->as.var.token.line_number);

@@ -29,6 +29,9 @@ static void expr_node_fprintln_indent(FILE* file, const ExprNode* expr, size_t i
         case EXPR_NODE_CHAR: {
             fprintf(file, "Char("SV_FMT")\n", SV_ARG(expr->as.literal.token.text));
         } break;
+        case EXPR_NODE_STRING: {
+            fprintf(file, "String("SV_FMT")\n", SV_ARG(expr->as.literal.token.text));
+        } break;
         case EXPR_NODE_VAR: {
             fprintf(file, "Var("SV_FMT")\n", SV_ARG(expr->as.var.token.text));
         } break;
@@ -116,6 +119,9 @@ static void type_node_fprintln_indent(FILE* file, const TypeNode* type, size_t i
         } break;
         case TYPE_NODE_MONOSTATE: {
             fprintf(file, "MonostateType\n");
+        } break;
+        case TYPE_NODE_STRING: {
+            fprintf(file, "StringType\n");
         } break;
     }
 }

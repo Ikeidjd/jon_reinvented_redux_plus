@@ -148,8 +148,7 @@ static bool parse_nodes(Parser* self, Dyna_Node* nodes, BlockNode* block) {
             } break;
             case TT_KW_PRINT:
             case TT_KW_PRINTLN: {
-                Token token = parser_cur(self);
-                parser_advance(self);
+                Token token = parser_advance(self);
 
                 ExprNode* expr = parse_expr(self);
                 if (!expr || !parser_expect(self, TT_SEMI)) break;
@@ -238,11 +237,21 @@ static TypeNode* parse_type(Parser* self) {
 
             return parser_new_type(self, (TypeNode) {
                 .type = TYPE_NODE_MONOSTATE,
-                .as.monostate_type = {
+                .as.basic_type = {
                     .token = token,
                 },
             });
         }
+        case TT_KW_STRING: {
+            parser_advance(self);
+
+            return parser_new_type(self, (TypeNode) {
+                .type = TYPE_NODE_STRING,
+                .as.basic_type = {
+                    .token = token,
+                },
+            });
+        } break;
         default: {
             parser_error_expected_cstr(self, "type name");
             return NULL;
@@ -302,8 +311,7 @@ static DeclNode* parse_decl(Parser* self) {
 }
 
 static WhileLoopNode* parse_while_loop(Parser* self) {
-    Token token = parser_cur(self);
-    parser_advance(self);
+    Token token = parser_advance(self);
 
     ExprNode* condition = parse_expr(self);
     if (!condition) return NULL;
@@ -427,8 +435,7 @@ static ExprNode* parse_prec(Parser* self, Precedence prev_prec) {
             return NULL;
         }
 
-        Token op = parser_cur(self);
-        parser_advance(self);
+        Token op = parser_advance(self);
 
         if (op.type == TT_KW_AS) {
             TypeNode* type = parse_type(self);
@@ -574,8 +581,7 @@ static ExprNode* parse_prefix_expr(Parser* self) {
         }
         case TT_KW_TRUE:
         case TT_KW_FALSE: {
-            Token token = parser_cur(self);
-            parser_advance(self);
+            Token token = parser_advance(self);
 
             return parser_new_expr(self, (ExprNode) {
                 .type = EXPR_NODE_BOOL,
@@ -702,9 +708,19 @@ static ExprNode* parse_prefix_expr(Parser* self) {
                 },
             });
         }
+        case TT_STRING: {
+            Token token = parser_advance(self);
+
+            return parser_new_expr(self, (ExprNode) {
+                .type = EXPR_NODE_STRING,
+                .as.literal = {
+                    .token = token,
+                    .as.string = sv_slice(token.text, 1, token.text.length - 2), // Removes the quotes
+                },
+            });
+        }
         case TT_ID: {
-            Token token = parser_cur(self);
-            parser_advance(self);
+            Token token = parser_advance(self);
 
             return parser_new_expr(self, (ExprNode) {
                 .type = EXPR_NODE_VAR,
@@ -716,8 +732,7 @@ static ExprNode* parse_prefix_expr(Parser* self) {
         case TT_MINUS:
         case TT_TILDE:
         case TT_BANG: {
-            Token token = parser_cur(self);
-            parser_advance(self);
+            Token token = parser_advance(self);
 
             ExprNode* operand = parse_prec(self, PREC_UNARY_PREFIX);
             if (!operand) return NULL;
@@ -741,8 +756,7 @@ static ExprNode* parse_prefix_expr(Parser* self) {
             return (ExprNode*) parse_block(self);
         }
         case TT_KW_IF: {
-            Token token = parser_cur(self);
-            parser_advance(self);
+            Token token = parser_advance(self);
 
             ExprNode* condition = parse_expr(self);
             if (!condition) return NULL;
@@ -774,8 +788,7 @@ static ExprNode* parse_prefix_expr(Parser* self) {
         }
         case TT_KW_READ:
         case TT_KW_READLN: {
-            Token token = parser_cur(self);
-            parser_advance(self);
+            Token token = parser_advance(self);
 
             TypeNode* type = parse_type(self);
             if (!type) return NULL;
@@ -800,8 +813,10 @@ static Token parser_cur(Parser* self) {
     return self->tokens.data[self->i];
 }
 
-static void parser_advance(Parser* self) {
-    if (parser_cur(self).type != TT_EOF) self->i++;
+static Token parser_advance(Parser* self) {
+    Token token = parser_cur(self);
+    if (token.type != TT_EOF) self->i++;
+    return token;
 }
 
 static bool parser_has(Parser* self, TokenType tt) {

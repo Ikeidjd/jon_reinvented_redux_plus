@@ -10,6 +10,7 @@
     X(TT_INT) \
     X(TT_FLOAT) \
     X(TT_CHAR) \
+    X(TT_STRING) \
 \
     X(TT_PLUS) \
     X(TT_MINUS) \
@@ -71,6 +72,7 @@
     X(TT_KW_FALSE) \
     X(TT_KW_CHAR) \
     X(TT_KW_MONOSTATE) \
+    X(TT_KW_STRING) \
 \
     X(TT_EOF)
 

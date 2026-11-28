@@ -3,6 +3,7 @@
 #include "enum_utils.h"
 #include "typedef_utils.h"
 #include "dynamic_array.h"
+#include "value.h"
 
 #define OPCODE_LIST() \
     X(OP_ADD) \
@@ -32,12 +33,14 @@
     X(OP_CAST_FLOAT) \
     X(OP_CAST_BOOL) \
     X(OP_CAST_CHAR) \
+    X(OP_CAST_STRING) \
 \
     X(OP_LOAD_INT) \
     X(OP_LOAD_FLOAT) \
     X(OP_LOAD_BOOL) \
     X(OP_LOAD_CHAR) \
     X(OP_LOAD_MONOSTATE) \
+    X(OP_LOAD_CONSTANT) \
 \
     X(OP_GET_LOCAL) \
     X(OP_SET_LOCAL) \
@@ -103,6 +106,6 @@ void chunk_patch_jump(Chunk* self, size_t src);
 
 void chunk_emit_loop(Chunk* self, size_t dst, size_t line);
 
-void chunk_disassemble_one(Chunk self, size_t offset);
+void chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t offset);
 
-void chunk_disassemble(Chunk self);
+void chunk_disassemble(Chunk self, Dyna_Value constant_pool);

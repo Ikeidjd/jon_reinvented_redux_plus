@@ -2,8 +2,10 @@
 
 #include "node.h"
 #include "bytecode.h"
+#include "value.h"
 
 typedef struct {
+    Dyna_Value constant_pool;
     Chunk chunk;
 } Compiler;
 

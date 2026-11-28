@@ -145,11 +145,13 @@ int main(int argc, char** argv) {
     Chunk chunk;
     chunk_init(&chunk);
 
-    compile_program(program, &chunk);
+    Dyna_Value constant_pool;
+    dyna_init(&constant_pool);
+    compile_program(program, &constant_pool, &chunk);
 
 #ifdef DEBUG_LOG_BYTECODE
     printf("COMPILER START\n");
-    chunk_disassemble(chunk);
+    chunk_disassemble(chunk, constant_pool);
     printf("COMPILER END\n\n");
 #endif // DEBUG_LOG_BYTECODE
 
@@ -157,12 +159,13 @@ int main(int argc, char** argv) {
     printf("EXECUTION START\n");
 #endif // DEBUG_LOG_EXECUTION
 
-    execute_chunk(chunk);
+    execute_chunk(chunk, constant_pool);
 
 #ifdef DEBUG_LOG_EXECUTION
     printf("EXECUTION END\n\n");
 #endif // DEBUG_LOG_EXECUTION
 
+    dyna_destroy(&constant_pool);
     chunk_destroy(&chunk);
 
     End:

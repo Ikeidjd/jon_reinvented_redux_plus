@@ -7,15 +7,16 @@
 #include "little_endian_utils.h"
 #include "input_utils.h"
 
-void execute_chunk(Chunk chunk) {
+void execute_chunk(Chunk chunk, Dyna_Value constant_pool) {
     VM* self = malloc(sizeof(*self));
-    vm_init(self);
+    vm_init(self, constant_pool);
 
     vm_execute_chunk(self, chunk);
     free(self);
 }
 
-static void vm_init(VM* self) {
+static void vm_init(VM* self, Dyna_Value constant_pool) {
+    self->constant_pool = constant_pool;
     self->sp = 0;
 }
 
@@ -72,7 +73,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
     while (ip < chunk.bytes.length) {
 #ifdef DEBUG_LOG_EXECUTION
         vm_print_stack(self);
-        chunk_disassemble_one(chunk, ip);
+        chunk_disassemble_one(chunk, self->constant_pool, ip);
 #endif // DEBUG_LOG_EXECUTION
 
         switch (READ_OPCODE()) {
@@ -145,6 +146,9 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
             case OP_CAST_CHAR: {
                 UNARY_OP(cast_char);
             } break;
+            case OP_CAST_STRING: {
+                UNARY_OP(cast_string);
+            } break;
             case OP_LOAD_INT: {
                 vm_push(self, (Value) {
                     .type = VALUE_INT,
@@ -173,6 +177,9 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                 vm_push(self, (Value) {
                     .type = VALUE_MONOSTATE,
                 });
+            } break;
+            case OP_LOAD_CONSTANT: {
+                vm_push(self, self->constant_pool.data[READ_U16()]);
             } break;
             case OP_GET_LOCAL: {
                 vm_push(self, self->stack[READ_U16()]);
@@ -260,7 +267,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_INT,
                 };
 
-                Dyna_Char chars;
+                StringBuilder chars;
                 dyna_init(&chars);
 
                 readln(&chars);
@@ -281,7 +288,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_FLOAT,
                 };
 
-                Dyna_Char chars;
+                StringBuilder chars;
                 dyna_init(&chars);
 
                 readln(&chars);
@@ -302,7 +309,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_BOOL,
                 };
 
-                Dyna_Char chars;
+                StringBuilder chars;
                 dyna_init(&chars);
 
                 readln(&chars);
@@ -323,7 +330,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_CHAR,
                 };
 
-                Dyna_Char chars;
+                StringBuilder chars;
                 dyna_init(&chars);
 
                 readln(&chars);

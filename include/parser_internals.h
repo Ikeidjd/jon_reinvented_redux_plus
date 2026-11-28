@@ -75,7 +75,7 @@ static ExprNode* parse_prefix_expr(Parser* self);
 
 static Token parser_cur(Parser* self);
 
-static void parser_advance(Parser* self);
+static Token parser_advance(Parser* self);
 
 static bool parser_has(Parser* self, TokenType tt);
 
