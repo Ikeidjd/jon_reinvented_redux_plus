@@ -5,6 +5,7 @@
 #include <stdarg.h>
 
 #include "char_utils.h"
+#include "print_utils.h"
 
 typedef struct {
     const char* name;
@@ -140,7 +141,7 @@ static bool lexer_next(Lexer* self, Token* out) {
             } else if (is_ascii_alpha(c) || c == '_') {
                 tt = lexer_skip_identifier(self);
             } else {
-                lexer_error(self, "invalid character '%c'", c);
+                lexer_error_repr_char(self, "invalid character %c", c);
                 return false;
             }
         } break;
@@ -162,7 +163,7 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c) {
         switch (c) {
             case 'x': {
                 if (!is_hex_digit(lexer_peek(self))) {
-                    lexer_error(self, "expected hex number after '0x', but got '%c'", lexer_peek(self));
+                    lexer_error_repr_char(self, "expected hex number after '0x', but got %c", lexer_peek(self));
                     return false;
                 }
 
@@ -174,7 +175,7 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c) {
             }
             case 'o': {
                 if (!is_oct_digit(lexer_peek(self))) {
-                    lexer_error(self, "expected octal number after '0o', but got '%c'", lexer_peek(self));
+                    lexer_error_repr_char(self, "expected octal number after '0o', but got %c", lexer_peek(self));
                     return false;
                 }
 
@@ -186,7 +187,7 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c) {
             }
             case 'b': {
                 if (!is_bin_digit(lexer_peek(self))) {
-                    lexer_error(self, "expected binary number after '0b', but got '%c'", lexer_peek(self));
+                    lexer_error_repr_char(self, "expected binary number after '0b', but got %c", lexer_peek(self));
                     return false;
                 }
 
@@ -322,4 +323,21 @@ static void lexer_error(Lexer* self, const char* fmt, ...) {
     token_show_in_line(stderr, lexer_get_cur_token(self, TT_EOF)); // TT_EOF doesn't matter
 
     va_end(args);
+}
+
+static void lexer_error_repr_char(Lexer* self, const char* fmt, char c) {
+    fprintf(stderr, "Syntax error on line %zu: ", self->start_line + 1);
+
+    for (; *fmt; fmt++) {
+        if (fmt[0] == '%' && fmt[1] == 'c') {
+            char_repr_fprint(stderr, c);
+            fmt++;
+        } else {
+            fputc(*fmt, stderr);
+        }
+    }
+
+    fprintf(stderr, ".\n");
+
+    token_show_in_line(stderr, lexer_get_cur_token(self, TT_EOF)); // TT_EOF doesn't matter
 }

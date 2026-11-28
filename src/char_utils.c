@@ -16,6 +16,10 @@ bool is_ascii_whitespace(char c) {
     return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\v' || c == '\f';
 }
 
+bool is_ascii_printable(char c) {
+    return c >= 32 && c <= 126;
+}
+
 bool is_hex_digit(char c) {
     return is_ascii_digit(c) || (to_ascii_upper(c) >= 'A' && to_ascii_upper(c) <= 'F');
 }

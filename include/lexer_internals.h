@@ -40,3 +40,5 @@ static char lexer_advance(Lexer* self);
 static bool lexer_matches(Lexer* self, char c);
 
 static void lexer_error(Lexer* self, const char* fmt, ...) __attribute__((format(printf, 2, 3)));
+
+static void lexer_error_repr_char(Lexer* self, const char* fmt, char c);

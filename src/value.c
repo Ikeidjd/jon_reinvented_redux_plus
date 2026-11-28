@@ -203,7 +203,7 @@ Value value_cast_int(Value value) {
         case VALUE_FLOAT:
             return (Value) {
                 .type = VALUE_INT,
-                .as.integer = value.as.floating > (f64) INT64_MAX ? INT64_MAX : value.as.floating < INT64_MIN ? INT64_MIN : (i64) value.as.floating,
+                .as.integer = value.as.floating > (f64) INT64_MAX ? INT64_MAX : value.as.floating < (f64) INT64_MIN ? INT64_MIN : (i64) value.as.floating,
             };
         case VALUE_BOOL:
             return (Value) {
@@ -314,7 +314,7 @@ void value_repr_fprint(FILE* file, Value value) {
             fprintf(file, "%s", value.as.boolean ? "true" : "false");
         } break;
         case VALUE_CHAR: {
-            fprintf(file, "'%c'", value.as.character);
+            char_repr_fprint(file, value.as.character);
         } break;
         case VALUE_MONOSTATE: {
             fprintf(file, "{}");
