@@ -21,3 +21,5 @@ bool is_bin_digit(char c);
 char to_ascii_lower(char c);
 
 char to_ascii_upper(char c);
+
+int hex_digit_to_int(char c);

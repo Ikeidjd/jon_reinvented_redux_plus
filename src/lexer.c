@@ -223,14 +223,77 @@ static bool lexer_skip_number(Lexer* self, TokenType* tt, char c) {
 }
 
 static bool lexer_skip_char(Lexer* self) {
-    lexer_advance(self);
+    bool out = true;
 
+    if (lexer_matches(self, '\\')) {
+        switch (lexer_peek(self)) {
+            case 'a':
+            case 'b':
+            case 'e':
+            case 'f':
+            case 'n':
+            case 'r':
+            case 't':
+            case 'v':
+            case '\\':
+            case '\'':
+            case '\"': {
+                lexer_advance(self);
+            } break;
+            case 'x': {
+                lexer_advance(self);
+
+                int digit_count = 0;
+
+                while (is_hex_digit(lexer_peek(self))) {
+                    lexer_advance(self);
+                    digit_count++;
+                }
+
+                if (digit_count == 0) {
+                    lexer_error(self, "expected at least one digit for hex escape sequence");
+                    out = false;
+                    goto CloseCharacterLiteral;
+                }
+
+                if (digit_count > 2) {
+                    lexer_error(self, "too many digits for hex escape sequence (maximum is 2)");
+                    out = false;
+                    goto CloseCharacterLiteral;
+                }
+            } break;
+            default: {
+                int digit_count = 0;
+
+                while (is_oct_digit(lexer_peek(self))) {
+                    lexer_advance(self);
+                    digit_count++;
+                }
+
+                if (digit_count == 0) {
+                    lexer_error(self, "invalid escape sequence");
+                    out = false;
+                    goto CloseCharacterLiteral;
+                }
+
+                if (digit_count > 3) {
+                    lexer_error(self, "too many digits for octal escape sequence (maximum is 3)");
+                    out = false;
+                    goto CloseCharacterLiteral;
+                }
+            } break;
+        }
+    } else {
+        lexer_advance(self);
+    }
+
+    CloseCharacterLiteral:
     if (!lexer_matches(self, '\'')) {
         lexer_error(self, "unclosed character literal");
         return false;
     }
 
-    return true;
+    return out;
 }
 
 static TokenType lexer_skip_identifier(Lexer* self) {

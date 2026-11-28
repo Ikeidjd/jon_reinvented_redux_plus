@@ -39,3 +39,7 @@ char to_ascii_lower(char c) {
 char to_ascii_upper(char c) {
     return c >= 'a' && c <= 'z' ? c - 'a' + 'A' : c;
 }
+
+int hex_digit_to_int(char c) {
+    return is_ascii_digit(c) ? c - '0' : to_ascii_upper(c) + 10 - 'A';
+}

@@ -1,0 +1,29 @@
+# Normal escape sequences
+'\a';
+'\b';
+'\e';
+'\f';
+'\n';
+'\r';
+'\t';
+'\v';
+'\\';
+'\'';
+'\"';
+
+# Octal escape sequences
+'\0';
+'\12'; # '\n'
+'\101'; # 'A'
+# '\0000'; # Error: too many digits
+# '\8'; # Error: invalid escape sequence (8 is not an octal digit)
+
+# Hex escape sequences
+# '\x'; # Error: expected at least one digit
+'\xa'; # '\n'
+'\xAA';
+# '\x000'; # Error: too many digits
+# '\xG'; # Error: expected at least one digit (G is not a hex digit)
+
+# Error: invalid escape sequence
+# '\c';

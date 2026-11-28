@@ -43,7 +43,7 @@ void char_repr_fprint(FILE* file, char c) {
             if (is_ascii_printable(c)) {
                 fputc(c, file);
             } else {
-                fprintf(file, "\\%u", c);
+                fprintf(file, "\\x%x", (unsigned char) c);
             }
         } break;
     }

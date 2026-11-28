@@ -6,6 +6,8 @@
 #include <stdarg.h>
 #include <assert.h>
 
+#include "char_utils.h"
+
 bool parse_program(Tokens tokens, Sega_Node* node_buffer, Program* program) {
     Parser self;
     parser_init(&self, tokens, *node_buffer);
@@ -587,11 +589,67 @@ static ExprNode* parse_prefix_expr(Parser* self) {
             Token token = parser_cur(self);
             parser_advance(self);
 
+            // The text includes the quotes, so this is necessary to remove them
+            StringView sv = sv_slice(token.text, 1, token.text.length - 2);
+            char c = sv.data[0];
+
+            if (sv.data[0] == '\\') {
+                switch (sv.data[1]) {
+                    case 'a': {
+                        c = '\a';
+                    } break;
+                    case 'b': {
+                        c = '\b';
+                    } break;
+                    case 'e': {
+                        c = '\e';
+                    } break;
+                    case 'f': {
+                        c = '\f';
+                    } break;
+                    case 'n': {
+                        c = '\n';
+                    } break;
+                    case 'r': {
+                        c = '\r';
+                    } break;
+                    case 't': {
+                        c = '\t';
+                    } break;
+                    case 'v': {
+                        c = '\v';
+                    } break;
+                    case '\\': {
+                        c = '\\';
+                    } break;
+                    case '\'': {
+                        c = '\'';
+                    } break;
+                    case '\"': {
+                        c = '\"';
+                    } break;
+                    case 'x': {
+                        c = 0;
+                        for (size_t i = 2; i < sv.length; i++) {
+                            c *= 16;
+                            c += hex_digit_to_int(sv.data[i]);
+                        }
+                    } break;
+                    default: {
+                        c = 0;
+                        for (size_t i = 1; i < sv.length; i++) {
+                            c *= 8;
+                            c += sv.data[i] - '0';
+                        }
+                    } break;
+                }
+            }
+
             return parser_new_expr(self, (ExprNode) {
                 .type = EXPR_NODE_CHAR,
                 .as.literal = {
                     .token = token,
-                    .as.character = token.text.data[1], // The text includes the quotes, so indexing with 1 is necessary to get the character
+                    .as.character = c,
                 },
             });
         }

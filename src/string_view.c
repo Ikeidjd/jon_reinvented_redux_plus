@@ -115,7 +115,7 @@ SvToIntResult sv_hex_to_u64(StringView sv, u64* out) {
 
         u64 prev = n;
         n *= 16;
-        n += is_ascii_digit(sv.data[i]) ? sv.data[i] - '0' : to_ascii_upper(sv.data[i]) + 10 - 'A';
+        n += hex_digit_to_int(sv.data[i]);
 
         // Overflow
         if (n < prev) return SV_TO_INT_TOO_LARGE;
