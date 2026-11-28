@@ -1,67 +1,73 @@
 #pragma once
 
+#include "enum_utils.h"
 #include "typedef_utils.h"
 #include "dynamic_array.h"
 
+#define OPCODE_LIST() \
+    X(OP_ADD) \
+    X(OP_SUB) \
+    X(OP_MUL) \
+    X(OP_DIV) \
+    X(OP_MOD) \
+\
+    X(OP_BIT_AND) \
+    X(OP_BIT_XOR) \
+    X(OP_BIT_OR) \
+    X(OP_BIT_LSHIFT) \
+    X(OP_BIT_RSHIFT) \
+\
+    X(OP_EQ) \
+    X(OP_NE) \
+    X(OP_LT) \
+    X(OP_LE) \
+    X(OP_GT) \
+    X(OP_GE) \
+\
+    X(OP_NEGATE) \
+    X(OP_BIT_NOT) \
+    X(OP_NOT) \
+\
+    X(OP_CAST_INT) \
+    X(OP_CAST_FLOAT) \
+    X(OP_CAST_BOOL) \
+    X(OP_CAST_CHAR) \
+\
+    X(OP_LOAD_INT) \
+    X(OP_LOAD_FLOAT) \
+    X(OP_LOAD_BOOL) \
+    X(OP_LOAD_CHAR) \
+    X(OP_LOAD_MONOSTATE) \
+\
+    X(OP_GET_LOCAL) \
+    X(OP_SET_LOCAL) \
+\
+    X(OP_POP) \
+    X(OP_DUP) \
+    X(OP_END_BLOCK) \
+\
+    X(OP_JUMP) \
+    X(OP_JUMP_IF_TRUE) \
+    X(OP_JUMP_IF_FALSE) \
+    X(OP_LOOP) /* Backwards jump */ \
+\
+    X(OP_PRINT) \
+    X(OP_PRINTLN) \
+\
+    X(OP_READ_INT) \
+    X(OP_READ_FLOAT) \
+    X(OP_READ_BOOL) \
+    X(OP_READ_CHAR) \
+\
+    X(OP_READLN_INT) \
+    X(OP_READLN_FLOAT) \
+    X(OP_READLN_BOOL) \
+    X(OP_READLN_CHAR) \
+
 typedef enum {
-    OP_ADD,
-    OP_SUB,
-    OP_MUL,
-    OP_DIV,
-    OP_MOD,
-
-    OP_BIT_AND,
-    OP_BIT_XOR,
-    OP_BIT_OR,
-    OP_BIT_LSHIFT,
-    OP_BIT_RSHIFT,
-
-    OP_EQ,
-    OP_NE,
-    OP_LT,
-    OP_LE,
-    OP_GT,
-    OP_GE,
-
-    OP_NEGATE,
-    OP_BIT_NOT,
-    OP_NOT,
-
-    OP_CAST_INT,
-    OP_CAST_FLOAT,
-    OP_CAST_BOOL,
-    OP_CAST_CHAR,
-
-    OP_LOAD_INT,
-    OP_LOAD_FLOAT,
-    OP_LOAD_BOOL,
-    OP_LOAD_CHAR,
-    OP_LOAD_MONOSTATE,
-
-    OP_GET_LOCAL,
-    OP_SET_LOCAL,
-
-    OP_POP,
-    OP_DUP,
-    OP_END_BLOCK,
-
-    OP_JUMP,
-    OP_JUMP_IF_TRUE,
-    OP_JUMP_IF_FALSE,
-    OP_LOOP, // Backwards jump
-
-    OP_PRINT,
-    OP_PRINTLN,
-
-    OP_READ_INT,
-    OP_READ_FLOAT,
-    OP_READ_BOOL,
-    OP_READ_CHAR,
-
-    OP_READLN_INT,
-    OP_READLN_FLOAT,
-    OP_READLN_BOOL,
-    OP_READLN_CHAR,
+    #define X ENUM_ENTRY
+    OPCODE_LIST()
+    #undef X
 } Opcode;
 
 const char* opcode_to_string(Opcode opcode);

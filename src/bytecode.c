@@ -6,105 +6,14 @@
 #include "print_utils.h"
 #include "little_endian_utils.h"
 
-const char* opcode_to_string(Opcode opcode) {
-    switch (opcode) {
-        case OP_ADD:
-            return "OP_ADD";
-        case OP_SUB:
-            return "OP_SUB";
-        case OP_MUL:
-            return "OP_MUL";
-        case OP_DIV:
-            return "OP_DIV";
-        case OP_MOD:
-            return "OP_MOD";
-        case OP_BIT_AND:
-            return "OP_BIT_AND";
-        case OP_BIT_XOR:
-            return "OP_BIT_XOR";
-        case OP_BIT_OR:
-            return "OP_BIT_OR";
-        case OP_BIT_LSHIFT:
-            return "OP_BIT_LSHIFT";
-        case OP_BIT_RSHIFT:
-            return "OP_BIT_RSHIFT";
-        case OP_EQ:
-            return "OP_EQ";
-        case OP_NE:
-            return "OP_NE";
-        case OP_LT:
-            return "OP_LT";
-        case OP_LE:
-            return "OP_LE";
-        case OP_GT:
-            return "OP_GT";
-        case OP_GE:
-            return "OP_GE";
-        case OP_NEGATE:
-            return "OP_NEGATE";
-        case OP_BIT_NOT:
-            return "OP_BIT_NOT";
-        case OP_NOT:
-            return "OP_NOT";
-        case OP_CAST_INT:
-            return "OP_CAST_INT";
-        case OP_CAST_FLOAT:
-            return "OP_CAST_FLOAT";
-        case OP_CAST_BOOL:
-            return "OP_CAST_BOOL";
-        case OP_CAST_CHAR:
-            return "OP_CAST_CHAR";
-        case OP_LOAD_INT:
-            return "OP_LOAD_INT";
-        case OP_LOAD_FLOAT:
-            return "OP_LOAD_FLOAT";
-        case OP_LOAD_BOOL:
-            return "OP_LOAD_BOOL";
-        case OP_LOAD_CHAR:
-            return "OP_LOAD_CHAR";
-        case OP_LOAD_MONOSTATE:
-            return "OP_LOAD_MONOSTATE";
-        case OP_GET_LOCAL:
-            return "OP_GET_LOCAL";
-        case OP_SET_LOCAL:
-            return "OP_SET_LOCAL";
-        case OP_POP:
-            return "OP_POP";
-        case OP_DUP:
-            return "OP_DUP";
-        case OP_END_BLOCK:
-            return "OP_END_BLOCK";
-        case OP_JUMP:
-            return "OP_JUMP";
-        case OP_JUMP_IF_TRUE:
-            return "OP_JUMP_IF_TRUE";
-        case OP_JUMP_IF_FALSE:
-            return "OP_JUMP_IF_FALSE";
-        case OP_LOOP:
-            return "OP_LOOP";
-        case OP_PRINT:
-            return "OP_PRINT";
-        case OP_PRINTLN:
-            return "OP_PRINTLN";
-        case OP_READ_INT:
-            return "OP_READ_INT";
-        case OP_READ_FLOAT:
-            return "OP_READ_FLOAT";
-        case OP_READ_BOOL:
-            return "OP_READ_BOOL";
-        case OP_READ_CHAR:
-            return "OP_READ_CHAR";
-        case OP_READLN_INT:
-            return "OP_READLN_INT";
-        case OP_READLN_FLOAT:
-            return "OP_READLN_FLOAT";
-        case OP_READLN_BOOL:
-            return "OP_READLN_BOOL";
-        case OP_READLN_CHAR:
-            return "OP_READLN_CHAR";
-    }
+static const char* to_string[] = {
+    #define X ENUM_REPR_ENTRY
+    OPCODE_LIST()
+    #undef X
+};
 
-    assert(false && "Unreachable");
+const char* opcode_to_string(Opcode opcode) {
+    return to_string[opcode];
 }
 
 void chunk_init(Chunk* self) {

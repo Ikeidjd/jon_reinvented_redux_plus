@@ -2,109 +2,14 @@
 
 #include <assert.h>
 
-const char* tt_repr(TokenType tt) {
-    switch (tt) {
-        case TT_INT:
-            return "TT_INT";
-        case TT_FLOAT:
-            return "TT_FLOAT";
-        case TT_CHAR:
-            return "TT_CHAR";
-        case TT_PLUS:
-            return "TT_PLUS";
-        case TT_MINUS:
-            return "TT_MINUS";
-        case TT_TIMES:
-            return "TT_TIMES";
-        case TT_DIV:
-            return "TT_DIV";
-        case TT_MOD:
-            return "TT_MOD";
-        case TT_AND:
-            return "TT_AND";
-        case TT_XOR:
-            return "TT_XOR";
-        case TT_OR:
-            return "TT_OR";
-        case TT_LTLT:
-            return "TT_LTLT";
-        case TT_GTGT:
-            return "TT_GTGT";
-        case TT_TILDE:
-            return "TT_TILDE";
-        case TT_ANDAND:
-            return "TT_ANDAND";
-        case TT_OROR:
-            return "TT_OROR";
-        case TT_BANG:
-            return "TT_BANG";
-        case TT_EQEQ:
-            return "TT_EQEQ";
-        case TT_BANG_EQ:
-            return "TT_BANG_EQ";
-        case TT_LT:
-            return "TT_LT";
-        case TT_LTEQ:
-            return "TT_LTEQ";
-        case TT_GT:
-            return "TT_GT";
-        case TT_GTEQ:
-            return "TT_GTEQ";
-        case TT_EQ:
-            return "TT_EQ";
-        case TT_LPAREN:
-            return "TT_LPAREN";
-        case TT_RPAREN:
-            return "TT_RPAREN";
-        case TT_LBRACE:
-            return "TT_LBRACE";
-        case TT_RBRACE:
-            return "TT_RBRACE";
-        case TT_COLON:
-            return "TT_COLON";
-        case TT_SEMI:
-            return "TT_SEMI";
-        case TT_ID:
-            return "TT_ID";
-        case TT_KW_LET:
-            return "TT_KW_LET";
-        case TT_KW_MUT:
-            return "TT_KW_MUT";
-        case TT_KW_IF:
-            return "TT_KW_IF";
-        case TT_KW_ELSE:
-            return "TT_KW_ELSE";
-        case TT_KW_WHILE:
-            return "TT_KW_WHILE";
-        case TT_KW_PRINT:
-            return "TT_KW_PRINT";
-        case TT_KW_PRINTLN:
-            return "TT_KW_PRINTLN";
-        case TT_KW_READ:
-            return "TT_KW_READ";
-        case TT_KW_READLN:
-            return "TT_KW_READLN";
-        case TT_KW_AS:
-            return "TT_KW_AS";
-        case TT_KW_INT:
-            return "TT_KW_INT";
-        case TT_KW_FLOAT:
-            return "TT_KW_FLOAT";
-        case TT_KW_BOOL:
-            return "TT_KW_BOOL";
-        case TT_KW_TRUE:
-            return "TT_KW_TRUE";
-        case TT_KW_FALSE:
-            return "TT_KW_FALSE";
-        case TT_KW_CHAR:
-            return "TT_KW_CHAR";
-        case TT_KW_MONOSTATE:
-            return "TT_KW_MONOSTATE";
-        case TT_EOF:
-            return "TT_EOF";
-    }
+static const char* repr[] = {
+    #define X ENUM_REPR_ENTRY
+    TOKEN_TYPE_LIST()
+    #undef X
+};
 
-    assert(false && "Unreachable");
+const char* tt_repr(TokenType tt) {
+    return repr[tt];
 }
 
 const char* tt_error_message_name(TokenType tt) {
