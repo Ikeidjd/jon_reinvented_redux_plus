@@ -163,3 +163,17 @@ void program_fprintln(FILE* file, Program program) {
         node_fprintln_indent(file, program.data[i], INDENT_INCREMENT);
     }
 }
+
+void sega_node_destroy(Sega_Node* nodes) {
+    for (size_t i = 0; i < sega_length(*nodes); i++) {
+        Node* node = sega_get_ptr(nodes, i);
+        if (node->type != NODE_EXPR) continue;
+
+        ExprNode* expr = (ExprNode*) node;
+        if (expr->type != EXPR_NODE_BLOCK) continue;
+
+        dyna_destroy(&expr->as.block.nodes);
+    }
+
+    sega_destroy(nodes);
+}

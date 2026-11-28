@@ -168,7 +168,7 @@ int main(int argc, char** argv) {
     End:
     type_arena_destroy(&arena);
     dyna_destroy(&program);
-    sega_destroy(&nodes);
+    sega_node_destroy(&nodes);
     file_unread(src_cstr);
     return out;
 }

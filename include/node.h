@@ -262,3 +262,5 @@ void program_fprintln(FILE* file, Program program);
 PRINTLN_GEN(Program, program)
 
 typedef SegmentArray(Node) Sega_Node;
+
+void sega_node_destroy(Sega_Node* nodes);
