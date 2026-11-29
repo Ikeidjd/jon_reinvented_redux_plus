@@ -200,7 +200,7 @@ static void _chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t*
             *offset += 2;
 
             printf(" "U16_FMT" ", index);
-            value_print(constant_pool.data[index]);
+            value_repr_print(constant_pool.data[index]);
         } break;
         case OP_GET_LOCAL:
         case OP_SET_LOCAL:
