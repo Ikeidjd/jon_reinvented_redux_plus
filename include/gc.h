@@ -18,7 +18,7 @@ void gc_destroy(GC* self);
 
 void vm_gc_trigger(VM* self);
 
-// Important: do NOT do designated initialization on an object after allocating
+// IMPORTANT: do NOT do designated initialization on an object after allocating
 // This is because it will zero initialize header.next if you do, making all the other objects unreachable
 // external_allocation_bytes is used to account for things like the length of a string's data and such
 Object* vm_gc_alloc(VM* self, Object* unallocated, size_t size_in_bytes, size_t external_allocation_bytes);

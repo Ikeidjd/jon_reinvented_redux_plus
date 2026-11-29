@@ -19,7 +19,7 @@ MAKE_TO_LE_UINT(16)
 MAKE_TO_LE_FLOAT(64)
 MAKE_TO_LE_FLOAT(32)
 
-// It's very important to cast to the corresponding type before bitshifting to avoid weird wrap-arounds with u64 (this threw me off for a while)
+// IMPORTANT: cast to the corresponding type before bitshifting to avoid weird wrap-arounds with u64 (this threw me off for a while)
 #define MAKE_FROM_LE_UINT(bits) \
 u ## bits from_le_u ## bits(u8 buf[bits / 8]) { \
     u ## bits integer = 0; \

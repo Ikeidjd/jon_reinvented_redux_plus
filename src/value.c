@@ -114,7 +114,7 @@ Object* object_add(VM* vm, Object* a, Object* b) {
             memcpy(data, astr->data, astr->length);
             memcpy(data + astr->length, bstr->data, bstr->length);
 
-            // Important: allocating here might free astr and bstr, so it is important to call it only after they have been used
+            // IMPORTANT: allocating here might free astr and bstr, so it is important to call it only after they have been used
             return (Object*) vm_gc_string_alloc_take_ownership(vm, data, length);
         }
     }
@@ -362,7 +362,7 @@ Value value_cast_char(Value value) {
 }
 
 Value value_cast_string(VM* vm, Value value) {
-    // Important: do not destroy sb, as the created string object takes ownership of its memory
+    // IMPORTANT: do not destroy sb, as the created string object takes ownership of its memory
     StringBuilder sb;
     dyna_init(&sb);
 
