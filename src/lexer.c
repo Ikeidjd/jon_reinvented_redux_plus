@@ -362,7 +362,7 @@ static void lexer_error_repr_char(Lexer* self, const char* fmt, char c) {
 
     for (; *fmt; fmt++) {
         if (fmt[0] == '%' && fmt[1] == 'c') {
-            char_repr_fprint(stderr, c);
+            char_repr_quoted_fprint(stderr, c);
             fmt++;
         } else {
             fputc(*fmt, stderr);

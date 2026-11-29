@@ -25,3 +25,6 @@ PRINTLN_GEN(Type, type)
 
 void char_repr_fprint(FILE* file, char c);
 PRINT_GEN_ALL(char, char_repr)
+
+void char_repr_quoted_fprint(FILE* file, char c);
+PRINT_GEN_ALL(char, char_repr_quoted)

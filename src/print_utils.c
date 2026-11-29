@@ -3,8 +3,6 @@
 #include "char_utils.h"
 
 void char_repr_fprint(FILE* file, char c) {
-    fputc('\'', file);
-
     switch (c) {
         case '\a': {
             fprintf(file, "\\a");
@@ -47,6 +45,10 @@ void char_repr_fprint(FILE* file, char c) {
             }
         } break;
     }
+}
 
+void char_repr_quoted_fprint(FILE* file, char c) {
+    fputc('\'', file);
+    char_repr_fprint(file, c);
     fputc('\'', file);
 }

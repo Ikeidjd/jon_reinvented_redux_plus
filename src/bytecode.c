@@ -191,7 +191,7 @@ static void _chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t*
         case OP_LOAD_CHAR: {
             chunk_disassemble_simple(self, offset);
             putchar(' ');
-            char_repr_print(chunk_get_u8(self, (*offset)++));
+            char_repr_quoted_print(chunk_get_u8(self, (*offset)++));
         } break;
         case OP_LOAD_CONSTANT: {
             chunk_disassemble_simple(self, offset);

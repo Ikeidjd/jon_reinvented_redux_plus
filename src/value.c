@@ -445,7 +445,7 @@ void value_repr_fprint(FILE* file, Value value) {
             fprintf(file, "%s", value.as.boolean ? "true" : "false");
         } break;
         case VALUE_CHAR: {
-            char_repr_fprint(file, value.as.character);
+            char_repr_quoted_fprint(file, value.as.character);
         } break;
         case VALUE_MONOSTATE: {
             fprintf(file, "{}");
@@ -469,7 +469,13 @@ void object_repr_fprint(FILE* file, const Object* object) {
     switch (object->type) {
         case OBJECT_STRING: {
             StringObject* string = (StringObject*) object;
-            fprintf(file, "\""SV_FMT"\"", SV_ARG(*string));
+            fputc('\"', file);
+
+            for (size_t i = 0; i < string->length; i++) {
+                char_repr_fprint(file, string->data[i]);
+            }
+
+            fputc('\"', file);
         } break;
     }
 }
