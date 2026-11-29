@@ -2,6 +2,7 @@
 
 #include <stdbool.h>
 
+#include "string_builder.h"
 #include "token.h"
 #include "lexer.h"
 #include "node.h"
@@ -35,11 +36,12 @@ static Associativity prec_get_associativity(Precedence prec);
 
 typedef struct {
     Sega_Node node_buffer;
+    StringBuilder string_literals;
     Tokens tokens;
     size_t i;
 } Parser;
 
-static void parser_init(Parser* self, Tokens tokens, Sega_Node node_buffer);
+static void parser_init(Parser* self, Tokens tokens, Sega_Node node_buffer, StringBuilder string_literals);
 
 static ExprNode* parser_new_expr(Parser* self, ExprNode expr);
 
@@ -72,6 +74,8 @@ static ExprNode* parse_expr(Parser* self);
 static ExprNode* parse_prec(Parser* self, Precedence prev_prec);
 
 static ExprNode* parse_prefix_expr(Parser* self);
+
+static bool consume_escape_sequence(Parser* self, StringView* sv, char* out, bool require_single_character);
 
 static Token parser_cur(Parser* self);
 

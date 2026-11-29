@@ -112,10 +112,13 @@ int main(int argc, char** argv) {
     Sega_Node nodes;
     sega_init(&nodes);
 
+    StringBuilder string_literals;
+    dyna_init(&string_literals);
+
     Program program;
     dyna_init(&program);
 
-    bool b = parse_program(tokens, &nodes, &program);
+    bool b = parse_program(tokens, &nodes, &string_literals, src.length, &program);
     dyna_destroy(&tokens);
 
     if (!b) return -1;
@@ -171,6 +174,7 @@ int main(int argc, char** argv) {
     End:
     type_arena_destroy(&arena);
     dyna_destroy(&program);
+    dyna_destroy(&string_literals);
     sega_node_destroy(&nodes);
     file_unread(src_cstr);
     return out;

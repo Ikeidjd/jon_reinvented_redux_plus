@@ -8,7 +8,6 @@ void sb_appendf(StringBuilder* sb, const char* fmt, ...) {
 
     va_start(args, fmt);
     int n = vsnprintf(NULL, 0, fmt, args);
-    printf("YO %d\n", n);
     va_end(args);
 
     size_t target_length = sb->length + n + 1; // Includes the null terminator

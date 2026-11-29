@@ -5,4 +5,4 @@ println s;
 let name: string = "Jon";
 let age: int = 10;
 
-println "My name is " + name + ".\nMy age is " + age as string + ".";
+println "My name is \t\"" + name + "\".\nYour age is " + age as string + ".\rMyMy";
