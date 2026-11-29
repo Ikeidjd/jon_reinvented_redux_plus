@@ -6,8 +6,7 @@ mut x = 0;
 mut y = 1;
 
 while i < n {
-    print i as string + ": ";
-    println x;
+    println i as string + ": " + x as string;
 
     y = x + y;
     x = y - x;
