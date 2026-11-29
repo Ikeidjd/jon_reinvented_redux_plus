@@ -1,6 +1,6 @@
 #pragma once
 
-#define DEBUG_LOG_ALL
+// #define DEBUG_LOG_ALL
 // #define DEBUG_LOG_FILE
 // #define DEBUG_LOG_TOKENS
 // #define DEBUG_LOG_AST_PARSER

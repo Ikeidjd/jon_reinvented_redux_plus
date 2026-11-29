@@ -1,7 +1,4 @@
-print 'n';
-print ':';
-print ' ';
-
+print "n: ";
 let n: int = read int;
 
 mut i = 0;
@@ -9,9 +6,7 @@ mut x = 0;
 mut y = 1;
 
 while i < n {
-    print i;
-    print ':';
-    print ' ';
+    print i as string + ": ";
     println x;
 
     y = x + y;
