@@ -168,13 +168,13 @@ int main(int argc, char** argv) {
     printf("EXECUTION END\n\n");
 #endif // DEBUG_LOG_EXECUTION
 
-    dyna_destroy(&constant_pool);
+    constant_pool_destroy(&constant_pool);
     chunk_destroy(&chunk);
 
     End:
     type_arena_destroy(&arena);
     dyna_destroy(&program);
-    dyna_destroy(&string_literals);
+    dyna_destroy(&string_literals); // Important: do not destroy string_literals until after execution, since the VM's string literals point to it
     sega_node_destroy(&nodes);
     file_unread(src_cstr);
     return out;

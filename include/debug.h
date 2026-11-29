@@ -1,5 +1,6 @@
 #pragma once
 
+#define DEBUG_ALL
 // #define DEBUG_LOG_ALL
 // #define DEBUG_LOG_FILE
 // #define DEBUG_LOG_TOKENS
@@ -7,6 +8,15 @@
 // #define DEBUG_LOG_AST_SEMANTIC_ANALYZER
 // #define DEBUG_LOG_BYTECODE
 // #define DEBUG_LOG_EXECUTION
+// #define DEBUG_LOG_GC
+// #define DEBUG_ALWAYS_GC
+
+#ifdef DEBUG_ALL
+
+#define DEBUG_LOG_ALL
+#define DEBUG_ALWAYS_GC
+
+#endif // DEBUG_ALL
 
 #ifdef DEBUG_LOG_ALL
 
@@ -16,5 +26,6 @@
 #define DEBUG_LOG_AST_SEMANTIC_ANALYZER
 #define DEBUG_LOG_BYTECODE
 #define DEBUG_LOG_EXECUTION
+#define DEBUG_LOG_GC
 
 #endif // DEBUG_ALL

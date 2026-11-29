@@ -1,14 +1,8 @@
 #pragma once
 
+#include "bytecode.h"
 #include "value.h"
-
-#define STACK_CAPACITY 65536
-
-typedef struct {
-    Dyna_Value constant_pool;
-    Value stack[STACK_CAPACITY];
-    u16 sp;
-} VM;
+#include "vm.h"
 
 static void vm_init(VM* self, Dyna_Value constant_pool);
 

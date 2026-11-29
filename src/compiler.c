@@ -116,18 +116,15 @@ static void compile_expr(Compiler* self, ExprNode* expr) {
             chunk_emit_load_char(&self->chunk, expr->as.literal.as.character, expr->as.literal.token.line_number);
         } break;
         case EXPR_NODE_STRING: {
+            // String literals aren't accounted for in garbage collection, so I just point to the string literal's data
             StringObject* string = malloc(sizeof(*string));
-            size_t length = expr->as.literal.as.string.length;
-
             *string = (StringObject) {
                 .header = {
                     .type = OBJECT_STRING,
                 },
-                .data = malloc(length),
-                .length = length,
+                .data = (char*) expr->as.literal.as.string.data,
+                .length = expr->as.literal.as.string.length,
             };
-
-            memcpy(string->data, expr->as.literal.as.string.data, length);
 
             Value value = {
                 .type = VALUE_OBJECT,

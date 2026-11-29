@@ -5,6 +5,7 @@
 
 #include "string_view.h"
 #include "string_builder.h"
+#include "vm.h"
 
 #define MAKE_VALUE_BIN_OP_INT_AND_FLOAT(op_name, op_symbol) \
 Value value_ ## op_name(Value a, Value b) { \
@@ -70,7 +71,7 @@ MAKE_VALUE_BIN_OP_INT(bit_or, |)
 MAKE_VALUE_BIN_OP_INT(bit_lshift, <<)
 MAKE_VALUE_BIN_OP_INT(bit_rshift, >>)
 
-Value value_add(Value a, Value b) {
+Value value_add(VM* vm, Value a, Value b) {
     assert(a.type == b.type && "Values must be the same type to add");
 
     switch (a.type) {
@@ -93,14 +94,14 @@ Value value_add(Value a, Value b) {
         case VALUE_OBJECT:
             return (Value) {
                 .type = VALUE_OBJECT,
-                .as.object = object_add(a.as.object, b.as.object),
+                .as.object = object_add(vm, a.as.object, b.as.object),
             };
     }
 
     assert(false && "Unreachable");
 }
 
-Object* object_add(Object* a, Object* b) {
+Object* object_add(VM* vm, Object* a, Object* b) {
     assert(a->type == b->type && "Objects must be the same type to add");
 
     switch (a->type) {
@@ -108,22 +109,13 @@ Object* object_add(Object* a, Object* b) {
             StringObject* astr = (StringObject*) a;
             StringObject* bstr = (StringObject*) b;
 
-            StringObject* c = malloc(sizeof(*c));
             size_t length = astr->length + bstr->length;
+            char* data = malloc(length);
+            memcpy(data, astr->data, astr->length);
+            memcpy(data + astr->length, bstr->data, bstr->length);
 
-            *c = (StringObject) {
-                .header = {
-                    .type = OBJECT_STRING,
-                },
-                .data = malloc(length),
-                .length = length,
-            };
-
-            memcpy(c->data, astr->data, astr->length);
-            memcpy(c->data + astr->length, bstr->data, bstr->length);
-
-
-            return (Object*) c;
+            // Important: allocating here might free astr and bstr, so it is important to call it only after they have been used
+            return (Object*) vm_gc_string_alloc_take_ownership(vm, data, length);
         }
     }
 
@@ -369,7 +361,7 @@ Value value_cast_char(Value value) {
     assert(false && "Unreachable");
 }
 
-Value value_cast_string(Value value) {
+Value value_cast_string(VM* vm, Value value) {
     // Important: do not destroy sb, as the created string object takes ownership of its memory
     StringBuilder sb;
     dyna_init(&sb);
@@ -395,19 +387,38 @@ Value value_cast_string(Value value) {
         } break;
     }
 
-    StringObject* string = malloc(sizeof(*string));
-    *string = (StringObject) {
-        .header = {
-            .type = OBJECT_STRING,
-        },
-        .data = sb.data,
-        .length = sb.length,
-    };
-
     return (Value) {
         .type = VALUE_OBJECT,
-        .as.object = (Object*) string,
+        .as.object = (Object*) vm_gc_string_alloc_take_ownership(vm, sb.data, sb.length),
     };
+}
+
+void value_mark_and_trace(Value value) {
+    if (value.type != VALUE_OBJECT) return;
+
+    Object* object = value.as.object;
+    if (object->marked) return;
+
+    switch (object->type) {
+        case OBJECT_STRING: {
+            object->marked = true;
+        } break;
+    }
+}
+
+size_t object_free(Object* object) {
+    size_t size = 0;
+
+    switch (object->type) {
+        case OBJECT_STRING: {
+            StringObject* string = (StringObject*) object;
+            free(string->data); // TODO: when I start interning strings, make sure they get deleted from the hash table and such
+            size = sizeof(*string) + string->length;
+        } break;
+    }
+
+    free(object);
+    return size;
 }
 
 void value_fprint(FILE* file, Value value) {
@@ -478,4 +489,17 @@ void object_repr_fprint(FILE* file, const Object* object) {
             fputc('\"', file);
         } break;
     }
+}
+
+void constant_pool_destroy(Dyna_Value* constant_pool) {
+    for (size_t i = 0; i < constant_pool->length; i++) {
+        if (constant_pool->data[i].type == VALUE_OBJECT) {
+            // Note: there is no need to free string.data because it wasn't allocated; it just points to the array of string literals
+            // Maybe, when I introduce different types of objects, more frees will be needed
+            // This is only true for the constant pool; for dynamic objects, the garbage collector will handle that
+            free(constant_pool->data[i].as.object);
+        }
+    }
+
+    dyna_destroy(constant_pool);
 }

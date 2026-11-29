@@ -1,6 +1,7 @@
 #include "vm.h"
 #include "vm_internals.h"
 
+#include <stdlib.h>
 #include <stdarg.h>
 
 #include "debug.h"
@@ -12,12 +13,15 @@ void execute_chunk(Chunk chunk, Dyna_Value constant_pool) {
     vm_init(self, constant_pool);
 
     vm_execute_chunk(self, chunk);
+
+    gc_destroy(&self->gc);
     free(self);
 }
 
 static void vm_init(VM* self, Dyna_Value constant_pool) {
     self->constant_pool = constant_pool;
     self->sp = 0;
+    gc_init(&self->gc, GC_DEFAULT_INITIAL_CAPACITY);
 }
 
 #define MAKE_READ(type) \
@@ -78,7 +82,9 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
 
         switch (READ_OPCODE()) {
             case OP_ADD: {
-                ARITH_OP(add);
+                Value b = vm_pop(self);
+                Value a = vm_pop(self);
+                vm_push(self, value_add(self, a, b));
             } break;
             case OP_SUB: {
                 ARITH_OP(sub);
@@ -147,7 +153,8 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                 UNARY_OP(cast_char);
             } break;
             case OP_CAST_STRING: {
-                UNARY_OP(cast_string);
+                Value value = vm_pop(self);
+                vm_push(self, value_cast_string(self, value));
             } break;
             case OP_LOAD_INT: {
                 vm_push(self, (Value) {
