@@ -1,0 +1,27 @@
+fn collatz(n: int) -> int {
+    if n % 2 == 0 {
+        n / 2
+    } else {
+        return 3 * n + 1;
+    }
+}
+
+fn factorial(n: int) -> int {
+    if n == 0 {
+        return 1;
+    } else {
+        n * factorial(n - 1)
+    }
+}
+
+fn print_quoted(s: string) -> monostate {
+    print '"';
+    print s;
+    print '"';
+}
+
+fn println_quoted(s: string) {
+    print_quoted(s);
+    println "";
+    return {};
+}

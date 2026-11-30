@@ -194,7 +194,7 @@ static bool parse_nodes(Parser* self, Dyna_Node* nodes, BlockNode* block) {
 
             // Giving multiple errors on one statement would be a bit of a mess
             while (true) {
-                if (parser_matches(self, TT_SEMI) || parser_matches(self, TT_EOF) || (block && parser_has(self, TT_RBRACE))) break;
+                if (parser_matches(self, TT_SEMI) || parser_matches(self, TT_EOF) || parser_has(self, TT_LBRACE) || (block && parser_has(self, TT_RBRACE))) break;
                 parser_advance(self);
             }
         }
