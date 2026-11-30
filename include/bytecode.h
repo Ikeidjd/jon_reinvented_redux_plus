@@ -57,15 +57,18 @@
     X(OP_PRINT) \
     X(OP_PRINTLN) \
 \
+    /* Make sure the reads are all stored together so that (opcode + OP_READLN_INT - OP_READ_INT) allows an upgrade from read to readln no matter the type */ \
     X(OP_READ_INT) \
     X(OP_READ_FLOAT) \
     X(OP_READ_BOOL) \
     X(OP_READ_CHAR) \
+    X(OP_READ_STRING) \
 \
     X(OP_READLN_INT) \
     X(OP_READLN_FLOAT) \
     X(OP_READLN_BOOL) \
     X(OP_READLN_CHAR) \
+    X(OP_READLN_STRING)
 
 typedef enum {
     #define X ENUM_ENTRY

@@ -269,6 +269,21 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
 
                 vm_push(self, value);
             } break;
+            case OP_READ_STRING: {
+                // IMPORTANT: do not destroy
+                StringBuilder sb;
+                dyna_init(&sb);
+
+                read_string(&sb);
+                StringObject* string = vm_gc_string_alloc_take_ownership(self, sb.data, sb.length);
+
+                Value value = {
+                    .type = VALUE_OBJECT,
+                    .as.object = (Object*) string,
+                };
+
+                vm_push(self, value);
+            } break;
             case OP_READLN_INT: {
                 Value value = {
                     .type = VALUE_INT,
@@ -351,6 +366,21 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     vm_panic(self, chunk.lines.data[ip], "could not read char");
                     return;
                 }
+
+                vm_push(self, value);
+            } break;
+            case OP_READLN_STRING: {
+                // IMPORTANT: do not destroy
+                StringBuilder sb;
+                dyna_init(&sb);
+
+                readln(&sb);
+                StringObject* string = vm_gc_string_alloc_take_ownership(self, sb.data, sb.length);
+
+                Value value = {
+                    .type = VALUE_OBJECT,
+                    .as.object = (Object*) string,
+                };
 
                 vm_push(self, value);
             } break;

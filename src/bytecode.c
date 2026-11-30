@@ -168,10 +168,12 @@ static void _chunk_disassemble_one(Chunk self, Dyna_Value constant_pool, size_t*
         case OP_READ_FLOAT:
         case OP_READ_BOOL:
         case OP_READ_CHAR:
+        case OP_READ_STRING:
         case OP_READLN_INT:
         case OP_READLN_FLOAT:
         case OP_READLN_BOOL:
-        case OP_READLN_CHAR: {
+        case OP_READLN_CHAR:
+        case OP_READLN_STRING: {
             chunk_disassemble_simple(self, offset);
         } break;
         case OP_LOAD_INT: {

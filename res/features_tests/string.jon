@@ -6,3 +6,8 @@ let name: string = "Jon";
 let age: int = 10;
 
 println "My name is \t\"" + name + "\".\nYour age is " + age as string + ".\rMyMy";
+
+print "\nWrite something: ";
+let s: string = read string;
+println s;
+println "'" + readln string + "'";

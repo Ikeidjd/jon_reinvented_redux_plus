@@ -195,10 +195,10 @@ static void sema_error_loop_body_returns_value(SemanticAnalyzer* self, Token tok
     token_show_in_line(stderr, token);
 }
 
-static void sema_error_reading_non_primitive(SemanticAnalyzer* self, Token token, Type* type) {
+static void sema_error_reading(SemanticAnalyzer* self, Token token, Type* type) {
     (void) self;
 
-    fprintf(stderr, "Semantic error on line %zu: reading is only supported for primitive types, not for ", token.line_number + 1);
+    fprintf(stderr, "Semantic error on line %zu: reading is not supported for ", token.line_number + 1);
     type_fprint(stderr, type);
     fprintf(stderr, ".\n");
 
@@ -542,28 +542,10 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
             Type* type = analyze_type(self, expr->as.read.type);
             if (!type) return false;
 
-            if (type->type != TYPE_PRIMITIVE) {
-                sema_error_reading_non_primitive(self, expr->as.read.token, type);
-                return false;
-            }
+            if (type->type == TYPE_PRIMITIVE) {
+                PrimitiveType* primitive = (PrimitiveType*) type;
 
-            if (expr->as.read.is_readln) {
-                switch (((PrimitiveType*) type)->type) {
-                    case PRIMITIVE_TYPE_INT: {
-                        expr->as.read.opcode = OP_READLN_INT;
-                    } break;
-                    case PRIMITIVE_TYPE_FLOAT: {
-                        expr->as.read.opcode = OP_READLN_FLOAT;
-                    } break;
-                    case PRIMITIVE_TYPE_BOOL: {
-                        expr->as.read.opcode = OP_READLN_BOOL;
-                    } break;
-                    case PRIMITIVE_TYPE_CHAR: {
-                        expr->as.read.opcode = OP_READLN_CHAR;
-                    } break;
-                }
-            } else {
-                switch (((PrimitiveType*) type)->type) {
+                switch (primitive->type) {
                     case PRIMITIVE_TYPE_INT: {
                         expr->as.read.opcode = OP_READ_INT;
                     } break;
@@ -577,6 +559,15 @@ static bool analyze_expr(SemanticAnalyzer* self, ExprNode* expr, TypeAndMutabili
                         expr->as.read.opcode = OP_READ_CHAR;
                     } break;
                 }
+            } else if (type->type == TYPE_STRING) {
+                expr->as.read.opcode = OP_READ_STRING;
+            } else {
+                sema_error_reading(self, expr->as.read.token, type);
+                return false;
+            }
+
+            if (expr->as.read.is_readln) {
+                expr->as.read.opcode += OP_READLN_INT - OP_READ_INT;
             }
 
             *out = from_type(type, false);
