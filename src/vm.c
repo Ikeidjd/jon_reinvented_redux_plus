@@ -275,6 +275,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                 dyna_init(&sb);
 
                 read_string(&sb);
+
                 StringObject* string = vm_gc_string_alloc_take_ownership(self, sb.data, sb.length);
 
                 Value value = {
@@ -375,6 +376,7 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                 dyna_init(&sb);
 
                 readln(&sb);
+
                 StringObject* string = vm_gc_string_alloc_take_ownership(self, sb.data, sb.length);
 
                 Value value = {

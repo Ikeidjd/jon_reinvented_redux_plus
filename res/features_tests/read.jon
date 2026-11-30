@@ -7,6 +7,11 @@ let x: bool = read bool;
 print x;
 let x: char = read char;
 print x;
+let x: string = read string;
+print x;
+
+# Skip to the end of the line
+readln string;
 
 let x: int = readln int;
 print x;
@@ -15,4 +20,6 @@ print x;
 let x: bool = readln bool;
 print x;
 let x: char = readln char;
+print x;
+let x: string = readln string;
 print x;

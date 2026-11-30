@@ -4,6 +4,7 @@
 #include <assert.h>
 
 #include "char_utils.h"
+#include "print_utils.h"
 
 void read_until(StringBuilder* sb, bool (*predicate)(char c)) {
     while (true) {
@@ -16,8 +17,6 @@ void read_until(StringBuilder* sb, bool (*predicate)(char c)) {
 
         dyna_append(sb, c);
     }
-
-    assert(false && "Unreachable");
 }
 
 void read_while(StringBuilder* sb, bool (*predicate)(char c)) {
@@ -31,8 +30,6 @@ void read_while(StringBuilder* sb, bool (*predicate)(char c)) {
 
         dyna_append(sb, c);
     }
-
-    assert(false && "Unreachable");
 }
 
 void read_skip_whitespace(void) {
