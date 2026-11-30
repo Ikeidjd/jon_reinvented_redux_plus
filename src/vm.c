@@ -289,14 +289,14 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_INT,
                 };
 
-                StringBuilder chars;
-                dyna_init(&chars);
+                StringBuilder sb;
+                dyna_init(&sb);
 
-                readln(&chars);
+                readln(&sb);
 
-                StringView sv = sv_new(chars.data, chars.length);
+                StringView sv = sv_new(sb.data, sb.length);
                 SvToIntResult result = sv_to_i64(sv, &value.as.integer);
-                dyna_destroy(&chars);
+                dyna_destroy(&sb);
 
                 if (result != SV_TO_INT_OK) {
                     vm_panic(self, chunk.lines.data[ip], "could not read int");
@@ -310,14 +310,14 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_FLOAT,
                 };
 
-                StringBuilder chars;
-                dyna_init(&chars);
+                StringBuilder sb;
+                dyna_init(&sb);
 
-                readln(&chars);
+                readln(&sb);
 
-                StringView sv = sv_new(chars.data, chars.length);
+                StringView sv = sv_new(sb.data, sb.length);
                 bool success = sv_to_f64(sv, &value.as.floating);
-                dyna_destroy(&chars);
+                dyna_destroy(&sb);
 
                 if (!success) {
                     vm_panic(self, chunk.lines.data[ip], "could not read float");
@@ -331,14 +331,14 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_BOOL,
                 };
 
-                StringBuilder chars;
-                dyna_init(&chars);
+                StringBuilder sb;
+                dyna_init(&sb);
 
-                readln(&chars);
+                readln(&sb);
 
-                StringView sv = sv_new(chars.data, chars.length);
+                StringView sv = sv_new(sb.data, sb.length);
                 bool success = sv_to_bool(sv, &value.as.boolean);
-                dyna_destroy(&chars);
+                dyna_destroy(&sb);
 
                 if (!success) {
                     vm_panic(self, chunk.lines.data[ip], "could not read bool");
@@ -352,15 +352,15 @@ static void vm_execute_chunk(VM* self, Chunk chunk) {
                     .type = VALUE_CHAR,
                 };
 
-                StringBuilder chars;
-                dyna_init(&chars);
+                StringBuilder sb;
+                dyna_init(&sb);
 
-                readln(&chars);
+                readln(&sb);
 
-                StringView sv = sv_new(chars.data, chars.length);
+                StringView sv = sv_new(sb.data, sb.length);
                 bool success = sv.length == 1;
                 if (success) value.as.character = sv.data[0]; // Assigning the character would cause problems if sv.length == 0
-                dyna_destroy(&chars);
+                dyna_destroy(&sb);
 
                 if (!success) {
                     vm_panic(self, chunk.lines.data[ip], "could not read char");
